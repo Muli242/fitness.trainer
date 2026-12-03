@@ -19,8 +19,8 @@ import { KebabComponent, KebabItem } from '../shared/kebab.component';
                 <span class="flip-hint" aria-hidden="true">ⓘ Beschreibung</span>
               </div>
               <div class="flip-face back" [attr.inert]="flipped() ? null : ''">
+                <div class="rich flip-text" [innerHTML]="t.description"></div>
                 <button class="icon flip-back" (click)="flipped.set(false)" aria-label="Zurück zum Bild" title="Zurück zum Bild">↺</button>
-                <div class="rich" [innerHTML]="t.description"></div>
               </div>
             </div>
           </div>

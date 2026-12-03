@@ -7,10 +7,23 @@
   --font-main:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--row:40px;--spring:cubic-bezier(.175,.885,.32,1.275);
   --body-bg:radial-gradient(circle at 50% 0%,#1e293b 0%,#0f172a 100%);--card-shadow:none;--inset-bg:rgba(0,0,0,.3);--line:rgba(255,255,255,.05);--hover-bg:rgba(255,255,255,.06);
   --btn-border:rgba(255,255,255,.2);--shadow:0 4px 15px rgba(0,0,0,.3);--track:#334155;--modal-bg:#1e293b;--nav-bg:rgba(15,23,42,.95);--danger-text:#fca5a5;--text-shadow:0 2px 10px rgba(0,0,0,.3)}
-/* Helles Design: frisch, klar, viel Weiß */
+/* Designs (Variablen wie im Karate-Do Trainer; --accent-fill = Fläche mit weißer Schrift) */
+/* Hell & Frisch: klar, viel Weiß */
 :root[data-theme='light']{--bg-color:#f8fafc;--body-bg:linear-gradient(160deg,#f8fafc 0%,#eaf4ff 55%,#fff1f2 100%);--card-bg:rgba(255,255,255,.88);--card-border:rgba(15,23,42,.08);--card-shadow:0 8px 30px rgba(15,23,42,.08);
   --primary-color:#0f172a;--accent-color:#dc2626;--accent-glow:rgba(220,38,38,.3);--text-muted:#566277;--inset-bg:rgba(15,23,42,.04);--line:rgba(15,23,42,.08);--hover-bg:rgba(15,23,42,.05);
   --btn-border:rgba(15,23,42,.15);--shadow:0 4px 14px rgba(15,23,42,.08);--track:#e2e8f0;--modal-bg:#fff;--nav-bg:rgba(248,250,252,.97);--danger-text:#b91c1c;--text-shadow:none}
+/* Trainingsplan: hell und sportlich, Petrol */
+:root[data-theme='training']{--bg-color:#f8f9fa;--body-bg:#f8f9fa;--card-bg:#fff;--card-border:rgba(15,23,42,.08);--card-shadow:0 4px 18px rgba(15,23,42,.06);
+  --primary-color:#1e293b;--accent-color:#0e7a65;--accent-fill:#0e7a65;--accent-glow:rgba(14,122,101,.3);--text-muted:#566277;--inset-bg:rgba(15,23,42,.04);--line:rgba(15,23,42,.08);--hover-bg:rgba(14,122,101,.07);
+  --btn-border:rgba(15,23,42,.15);--shadow:0 4px 14px rgba(15,23,42,.08);--track:#e2e8f0;--modal-bg:#fff;--nav-bg:rgba(248,249,250,.97);--danger-text:#b91c1c;--text-shadow:none}
+/* Hell & Blau: schlicht, kein Leuchten */
+:root[data-theme='blue']{--bg-color:#f3f6fb;--body-bg:#f3f6fb;--card-bg:#fff;--card-border:rgba(30,58,138,.12);--card-shadow:0 1px 4px rgba(30,58,138,.08);
+  --primary-color:#0f172a;--accent-color:#1d4ed8;--accent-fill:#2563eb;--accent-glow:transparent;--text-muted:#52607a;--inset-bg:rgba(30,58,138,.05);--line:rgba(30,58,138,.1);--hover-bg:rgba(37,99,235,.07);
+  --btn-border:rgba(30,58,138,.2);--shadow:0 1px 4px rgba(30,58,138,.1);--track:#dbe4f3;--modal-bg:#fff;--nav-bg:rgba(243,246,251,.97);--danger-text:#b91c1c;--text-shadow:none}
+/* Wald Dunkel: dunkles Grün */
+:root[data-theme='forest']{--bg-color:#0b1a14;--body-bg:radial-gradient(circle at 50% 0%,#14291f 0%,#0b1a14 100%);--card-bg:rgba(20,41,31,.7);--card-border:rgba(255,255,255,.1);
+  --primary-color:#ecfdf5;--accent-color:#4ade80;--accent-fill:#15803d;--accent-glow:rgba(74,222,128,.35);--text-muted:#a3c2b2;--inset-bg:rgba(0,0,0,.3);--line:rgba(255,255,255,.06);--hover-bg:rgba(255,255,255,.06);
+  --btn-border:rgba(255,255,255,.2);--shadow:0 4px 15px rgba(0,0,0,.3);--track:#1f3d2f;--modal-bg:#14291f;--nav-bg:rgba(11,26,20,.95);--danger-text:#fca5a5;--text-shadow:0 2px 10px rgba(0,0,0,.3)}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{font-family:var(--font-main);background:var(--body-bg);background-color:var(--bg-color);color:var(--primary-color);line-height:1.5;overflow:hidden}
@@ -52,7 +65,7 @@ h2{font-size:1.4rem;font-weight:700;display:flex;justify-content:space-between;a
 h3{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--accent-color);margin:1.1rem 0 .4rem}
 p,li{font-weight:300;font-size:.95rem;opacity:.95}li{margin-bottom:.35rem}ol{padding-left:1.25rem}
 label{display:block;color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:1px}
-.badge{background:rgba(239,68,68,.12);color:var(--accent-color);padding:2px 10px;border-radius:9999px;font-size:.8rem;font-weight:600;white-space:nowrap;text-transform:none;letter-spacing:0}
+.badge{background:color-mix(in srgb,var(--accent-color) 12%,transparent);color:var(--accent-color);padding:2px 10px;border-radius:9999px;font-size:.8rem;font-weight:600;white-space:nowrap;text-transform:none;letter-spacing:0}
 
 /* Kennzahlenleiste */
 .stats{display:flex;background:var(--inset-bg);border-radius:16px;padding:1rem;border:1px solid var(--line);margin:.75rem 0 .25rem}
@@ -65,7 +78,7 @@ label{display:block;color:var(--text-muted);font-size:.75rem;text-transform:uppe
 .btn{display:inline-block;padding:.85rem 1.4rem;border-radius:9999px;font-weight:600;font-size:1rem;cursor:pointer;text-decoration:none;color:var(--primary-color);min-height:44px;
   background:var(--card-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--btn-border);box-shadow:var(--shadow);transition:all .3s cubic-bezier(.25,.8,.25,1)}
 .btn.primary,.btn.danger{border-color:var(--accent-color)}.btn.danger{background:rgba(239,68,68,.05)}
-.btn:hover,.btn:active{background:var(--accent-color);border-color:var(--accent-color);color:#fff;box-shadow:0 0 20px var(--accent-glow);transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+.btn:hover,.btn:active{background:var(--accent-fill,var(--accent-color));border-color:var(--accent-color);color:#fff;box-shadow:0 0 20px var(--accent-glow);transform:translateY(-2px)}.btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.4;pointer-events:none}
 .icon{background:var(--hover-bg);color:var(--primary-color);border:1px solid var(--card-border);border-radius:8px;width:40px;height:40px;font-size:1.1rem;cursor:pointer;flex:none}.icon:hover{background:rgba(239,68,68,.2)}.icon:disabled{opacity:.3}
 
@@ -95,7 +108,7 @@ label{display:block;color:var(--text-muted);font-size:.75rem;text-transform:uppe
 .time{font-size:2.6rem;font-weight:600;font-variant-numeric:tabular-nums}
 .controls{display:flex;justify-content:center;align-items:center;gap:1rem;margin:.25rem 0 1rem}
 .ib{width:54px;height:54px;border-radius:50%;background:var(--card-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--btn-border);color:var(--primary-color);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);transition:all .3s cubic-bezier(.25,.8,.25,1)}
-.ib svg{width:24px;height:24px;fill:currentColor}.ib:hover,.ib:active{background:var(--accent-color);border-color:var(--accent-color);box-shadow:0 0 20px var(--accent-glow);transform:translateY(-2px)}.ib:active{transform:scale(.95)}
+.ib svg{width:24px;height:24px;fill:currentColor}.ib:hover,.ib:active{background:var(--accent-fill,var(--accent-color));border-color:var(--accent-color);box-shadow:0 0 20px var(--accent-glow);transform:translateY(-2px)}.ib:active{transform:scale(.95)}
 .ib.main{width:66px;height:66px;border-color:var(--accent-color)}.ib.main svg{width:30px;height:30px}
 
 /* Modal (massiv) */
@@ -110,8 +123,8 @@ select.search-bar{appearance:none;-webkit-appearance:none;text-align:center;back
 select.search-bar option{background:var(--bg-color)}
 
 .track{stroke:var(--track)}
-:root[data-theme='light'] .ex-name{color:var(--primary-color)!important}
-:root[data-theme='light'] select.search-bar{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+:root[data-mode='light'] .ex-name{color:var(--primary-color)!important}
+:root[data-mode='light'] select.search-bar{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
 .theme-toggle{margin-top:1.5rem}
 a.icon{display:grid;place-items:center;text-decoration:none}
 .cover{width:100%;max-height:220px;object-fit:cover;border-radius:16px;display:block;margin:.5rem 0 1rem}
@@ -163,7 +176,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent-color);fle
   :root{--app-w:1100px}
   .app{max-width:1100px}
   /* Dashboard: Karte und Kacheln nebeneinander */
-  main>app-dashboard{display:grid;grid-template-columns:1fr 1fr;column-gap:1rem;align-items:start}
   .tiles{grid-template-columns:1fr 1fr}
   /* Workout-Editor: Ablauf links, Übungsauswahl rechts */
   main>app-workout-editor{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"head add" "flow add" "foot foot";column-gap:1rem;align-items:start}
@@ -185,9 +197,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent-color);fle
 .flip-face.front{cursor:pointer}
 .flip .cover{height:100%;max-height:none;margin:0}
 .flip-hint{position:absolute;right:.6rem;bottom:.6rem;padding:.2rem .6rem;border-radius:999px;font-size:.75rem;background:rgba(15,23,42,.6);color:#f1f5f9;backdrop-filter:blur(6px)}
-.flip-face.back{transform:rotateY(180deg);overflow-y:auto;padding:.9rem 3rem .9rem 1rem;background:var(--card-bg,rgba(255,255,255,.06));border:1px solid var(--card-border,rgba(255,255,255,.1))}
-.flip-face.back .rich{margin:0}
-.flip-back{position:absolute;top:.5rem;right:.5rem;z-index:1}
+.flip-face.back{transform:rotateY(180deg);display:flex;flex-direction:column;overflow:hidden;padding:0;background:var(--card-bg,rgba(255,255,255,.06));border:1px solid var(--card-border,rgba(255,255,255,.1))}
+.flip-face.back .flip-text{flex:1;min-height:0;overflow-y:auto;margin:0;padding:.9rem 1rem 0}
+.flip-back{align-self:flex-end;margin:.4rem .5rem}
 @media (prefers-reduced-motion:reduce){.flip-in{transition:none}}
 
 /* Text nicht markierbar (wie eine App); Eingabefelder bleiben bedienbar */
@@ -207,7 +219,7 @@ img{-webkit-user-drag:none;user-drag:none}
 .kebab-item{background:none;border:none;color:var(--primary-color);text-align:left;font-size:.95rem;font-weight:400;padding:.65rem .8rem;border-radius:10px;cursor:pointer;text-shadow:none}
 .kebab-item:hover,.kebab-item:focus-visible{background:var(--inset-bg)}.kebab-item.danger{color:var(--accent-color)}
 .fab{position:fixed;z-index:20;bottom:max(1.25rem,calc(env(safe-area-inset-bottom) + .75rem));right:max(1.25rem,calc((100vw - var(--app-w)) / 2 + 1.5rem));
-  width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--accent-color);color:#fff;font-size:2rem;line-height:1;text-decoration:none;box-shadow:0 8px 24px rgba(239,68,68,.45);transition:transform .2s}
+  width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--accent-fill,var(--accent-color));color:#fff;font-size:2rem;line-height:1;text-decoration:none;box-shadow:0 8px 24px var(--accent-glow);transition:transform .2s}
 .fab:hover,.fab:active{transform:scale(1.08)}
 
 /* Übungsliste und Workout-Ablauf */
@@ -259,3 +271,17 @@ app-player>.center{flex:none}
 .next-line{margin-top:.5rem}
 .next-line>*{line-height:1.3}
 .next-line .sw{align-self:center}
+
+/* Design-Auswahl */
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.6rem}
+.theme-opt{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;text-align:left;padding:.8rem .9rem;border-radius:16px;border:2px solid var(--card-border);background:var(--inset-bg);color:var(--primary-color);cursor:pointer;font:inherit}
+.theme-opt.sel{border-color:var(--accent-color)}
+.theme-opt .tname{font-weight:600}.theme-opt small{color:var(--text-muted);font-size:.75rem}
+.swatches{display:flex;margin-bottom:.35rem}.swatches i{width:26px;height:26px;border-radius:50%;border:1px solid rgba(128,128,128,.4);margin-right:-6px}
+
+/* Start-Ansicht: Bereiche als Kästchen */
+.tiles{grid-template-columns:1fr!important;gap:.7rem}
+.tile{flex-direction:row;align-items:center;gap:.9rem;padding:1rem 1.1rem}
+.t-ico{font-size:1.7rem;line-height:1}.t-txt{flex:1;display:flex;flex-direction:column;font-size:1.1rem}.t-go{font-size:1.6rem;color:var(--text-muted)}
+.card.last{margin-bottom:1rem}
+@media (min-width:768px){.tiles{grid-template-columns:repeat(3,1fr)!important}.tile{flex-wrap:nowrap}}

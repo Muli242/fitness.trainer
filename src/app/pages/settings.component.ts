@@ -27,9 +27,13 @@ import { SOUNDS, SoundService } from '../core/sound.service';
       <p class="muted">Ertönt beim Start und am Ende jeder Einheit. Die Töne werden in der App erzeugt – keine Fremddateien, keine Lizenzfragen.</p>
 
       <h3>Design</h3>
-      <div class="row">
-        <button class="btn" [class.primary]="theme.theme() === 'dark'" [class.secondary]="theme.theme() !== 'dark'" (click)="theme.theme.set('dark')">☾ Dunkel</button>
-        <button class="btn" [class.primary]="theme.theme() === 'light'" [class.secondary]="theme.theme() !== 'light'" (click)="theme.theme.set('light')">☀ Hell</button>
+      <div class="themes" role="radiogroup" aria-label="Design">
+        @for (t of theme.themes; track t.id) {
+          <button class="theme-opt" role="radio" [attr.aria-checked]="theme.theme() === t.id" [class.sel]="theme.theme() === t.id" (click)="theme.theme.set(t.id)">
+            <span class="swatches"><i [style.background]="t.colors[0]"></i><i [style.background]="t.colors[1]"></i><i [style.background]="t.colors[2]"></i></span>
+            <span class="tname">{{ t.name }}</span><small>{{ t.text }}</small>
+          </button>
+        }
       </div>
 
       <h3>Speicher</h3>

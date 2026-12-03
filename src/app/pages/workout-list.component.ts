@@ -34,6 +34,7 @@ export class WorkoutListComponent {
     return [
       { label: 'Öffnen', run: () => this.router.navigate(['/workouts', p.id]) },
       { label: 'Bearbeiten', run: () => this.router.navigate(['/workouts', p.id, 'edit']) },
+      { label: 'Duplizieren', run: () => this.router.navigate(['/workouts', 'new'], { queryParams: { copy: p.id } }) },
       { label: 'Löschen', danger: true, run: () => { if (confirm(`„${p.name}“ wirklich löschen?`)) this.ps.remove(p.id); } },
     ];
   }

@@ -53,6 +53,7 @@ export class WorkoutDetailComponent {
   menu(): KebabItem[] {
     return [
       { label: 'Bearbeiten', run: () => this.router.navigate(['/workouts', this.id, 'edit']) },
+      { label: 'Duplizieren', run: () => this.router.navigate(['/workouts', 'new'], { queryParams: { copy: this.id } }) },
       { label: 'Löschen', danger: true, run: () => {
         const p = this.w();
         if (p && confirm(`„${p.name}“ wirklich löschen?`)) { this.ws.remove(p.id); this.router.navigate(['/workouts']); }

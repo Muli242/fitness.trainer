@@ -28,9 +28,12 @@ export class TrainingListComponent {
   total(t: Training) { return t.workoutIds.reduce((s, id) => s + workoutSeconds(this.ps.get(id)), 0); }
   open(t: Training, e: Event) { if (!fromKebab(e)) this.router.navigate(['/trainings', t.id]); }
   menu(t: Training): KebabItem[] {
+    const l = this.ts.trainings(), i = l.findIndex(x => x.id === t.id);
     return [
       { label: 'Öffnen', run: () => this.router.navigate(['/trainings', t.id]) },
       { label: 'Bearbeiten', run: () => this.router.navigate(['/trainings', t.id, 'edit']) },
+      ...(i > 0 ? [{ label: '↑ Nach oben', run: () => this.ts.move(t.id, -1) }] : []),
+      ...(i < l.length - 1 ? [{ label: '↓ Nach unten', run: () => this.ts.move(t.id, 1) }] : []),
       { label: 'Löschen', danger: true, run: () => { if (confirm(`„${t.name}“ wirklich löschen?`)) this.ts.remove(t.id); } },
     ];
   }

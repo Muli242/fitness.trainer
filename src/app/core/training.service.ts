@@ -20,6 +20,12 @@ export class TrainingService {
     const l = this.trainings();
     return this.persist(l.some(x => x.id === t.id) ? l.map(x => x.id === t.id ? t : x) : [...l, t]);
   }
+  /** verschiebt ein Training in der Liste (delta −1 = nach oben, +1 = nach unten) */
+  move(id: string, delta: number) {
+    const l = [...this.trainings()], i = l.findIndex(t => t.id === id), j = i + delta;
+    if (i < 0 || j < 0 || j >= l.length) return;
+    [l[i], l[j]] = [l[j], l[i]]; this.persist(l);
+  }
   remove(id: string) { this.persist(this.trainings().filter(t => t.id !== id)); }
   newId() { return crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2); }
 

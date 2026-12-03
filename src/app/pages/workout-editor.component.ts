@@ -96,11 +96,13 @@ export class WorkoutEditorComponent {
   exCount = computed(() => expandEntries(this.entries(), 1).filter(i => !i.pause).length);
 
   constructor() {
-    const id = this.route.snapshot.paramMap.get('id');
-    const p = id ? this.ps.get(id) : undefined;
+    const id = this.route.snapshot.paramMap.get('id'), copyOf = this.route.snapshot.queryParamMap.get('copy');
+    const p = this.ps.get(id ?? copyOf ?? '');
     if (p) {
-      this.id.set(p.id); this.name = p.name; this.description = p.description; this.rounds.set(clampRounds(p.rounds ?? 1));
-      this.entries.set(p.items.map(e => isGroup(e) ? { ...e, id: e.id ?? this.gid(), items: e.items.map(i => ({ ...i })) } : { ...e }));
+      // Duplikat: wie ein neues Workout (ohne id), wird erst beim Speichern angelegt
+      if (id) this.id.set(p.id);
+      this.name = id ? p.name : `${p.name} (Kopie)`.slice(0, 80); this.description = p.description; this.rounds.set(clampRounds(p.rounds ?? 1));
+      this.entries.set(p.items.map(e => isGroup(e) ? { ...e, id: id ? (e.id ?? this.gid()) : this.gid(), items: e.items.map(i => ({ ...i })) } : { ...e }));
     }
   }
   collapsed = signal<Set<string>>(new Set());

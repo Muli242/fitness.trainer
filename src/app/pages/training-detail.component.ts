@@ -3,7 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { WorkoutService } from '../core/workout.service';
 import { ProgressService } from '../core/progress.service';
 import { TrainingService } from '../core/training.service';
-import { formatDuration, workoutSeconds } from '../core/models';
+import { formatDuration, formatHms, workoutSeconds } from '../core/models';
 import { SoundService } from '../core/sound.service';
 import { KebabComponent, KebabItem } from '../shared/kebab.component';
 
@@ -28,7 +28,7 @@ import { KebabComponent, KebabItem } from '../shared/kebab.component';
         } @else if (t.image) { <img class="cover" [src]="t.image" alt=""> }
         <h2><span class="ttl">{{ t.name }}</span><app-kebab [items]="menu()" /></h2>
         <div class="stats compact">
-          <div class="stat-box"><span class="stat-label">Dauer</span><span class="stat-value">{{ fmt(total()) }}</span></div>
+          <div class="stat-box"><span class="stat-label">Dauer</span><span class="stat-value">{{ hms(total()) }}</span></div>
           <div class="stat-div"></div>
           <div class="stat-box"><span class="stat-label">Workouts</span><span class="stat-value">{{ entries().length }}</span></div>
         </div>
@@ -91,7 +91,7 @@ export class TrainingDetailComponent {
       if (this.entries().every(e => this.doneSet().has(e.i))) this.snd.playEvent('trainingEnd'); else navigator.vibrate?.(60);
     }
   }
-  fmt = formatDuration; sec = workoutSeconds;
+  fmt = formatDuration; hms = formatHms; sec = workoutSeconds;
   tr = computed(() => this.ts.get(this.id));
   /** Workouts mit ihrer Position (i) im Training; gelöschte Workouts werden übersprungen */
   entries = computed(() => (this.tr()?.workoutIds ?? []).flatMap((pid, i) => { const p = this.ps.get(pid); return p ? [{ p, i }] : []; }));

@@ -41,10 +41,12 @@ export type WorkoutType = typeof WORKOUT_TYPES[number];
 export const isWorkoutType = (t: unknown): t is WorkoutType => (WORKOUT_TYPES as readonly unknown[]).includes(t);
 export interface Workout { id: string; name: string; description: string; items: WorkoutEntry[]; rounds?: number; type?: WorkoutType; }
 
-export function formatDuration(sec: number): string {
-  const m = Math.floor(sec / 60), s = sec % 60;
-  return s ? `${m}:${String(s).padStart(2, '0')} Min` : `${m} Min`;
-}
+const p2 = (n: number) => String(n).padStart(2, '0');
+/** mm:ss (Workout, Übung); über 99 Minuten wächst die Minutenanzahl einfach mit, z. B. 120:00 */
+export const formatMmSs = (sec: number) => `${p2(Math.floor(sec / 60))}:${p2(sec % 60)}`;
+/** hh:mm:ss (Training) */
+export const formatHms = (sec: number) => `${p2(Math.floor(sec / 3600))}:${p2(Math.floor(sec % 3600 / 60))}:${p2(sec % 60)}`;
+export const formatDuration = formatMmSs;
 
 export interface Training { id: string; name: string; description: string; image?: string; workoutIds: string[]; showStartAll?: boolean; }
 export const isGroup = (e: WorkoutEntry): e is WorkoutGroup => 'items' in e;

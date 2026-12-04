@@ -15,7 +15,7 @@ import { Exercise, PAUSE_COLOR, Workout, colorOf, expandWorkout, formatDuration,
     @if (workout(); as p) {
       <h2 class="center">{{ p.name }}</h2>
       @if (done()) {
-        <div class="card center"><h2>🎉 Geschafft!</h2><p>{{ fmt(totalSec()) }} Training abgeschlossen.</p>
+        <div class="card center"><h2>🎉 Geschafft!</h2><p>{{ isTraining ? hms(totalSec()) : fmt(totalSec()) }} Training abgeschlossen.</p>
           @if (ctx) { <div class="row"><a class="btn primary" [routerLink]="['/trainings', ctx]">Zurück zum Training</a></div> }
           @else { <div class="row"><button class="btn primary" (click)="restart()">Nochmal</button><a class="btn secondary" routerLink="/workouts">Zur Auswahl</a></div> }</div>
       } @else {
@@ -109,6 +109,7 @@ export class PlayerComponent implements OnDestroy {
   private es = inject(ExerciseService); private ps = inject(WorkoutService);
   fmt = formatDuration;
   private route = inject(ActivatedRoute); private ts = inject(TrainingService); private last = inject(LastUsedService);
+  readonly isTraining = this.route.snapshot.routeConfig?.path?.startsWith('trainings') ?? false;
   private router = inject(Router); private progress = inject(ProgressService); private settings = inject(SettingsService);
   /** Training, aus dem gestartet wurde (Rücksprung + Erledigt-Markierung) */
   readonly ctx: string | undefined = this.route.snapshot.routeConfig?.path?.startsWith('trainings')

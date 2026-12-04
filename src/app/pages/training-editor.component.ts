@@ -4,7 +4,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { WorkoutService } from '../core/workout.service';
 import { TrainingService } from '../core/training.service';
-import { Workout, formatDuration, workoutSeconds } from '../core/models';
+import { Workout, formatDuration, formatHms, workoutSeconds } from '../core/models';
 import { imageToDataUrl } from '../core/file-io';
 
 @Component({
@@ -48,7 +48,7 @@ import { imageToDataUrl } from '../core/file-io';
         </div>
       } @empty { <p class="muted">Noch kein Workout – unten hinzufügen.</p> }
       <label class="row"><input type="checkbox" [checked]="startAll()" (change)="startAll.set($any($event.target).checked)"> Button „Training starten“ (alle Workouts nacheinander) anzeigen</label>
-      <div class="summary"><strong>Gesamtdauer:</strong> {{ fmt(total()) }} · {{ workoutIds().length }} Workouts</div>
+      <div class="summary"><strong>Gesamtdauer:</strong> {{ hms(total()) }} · {{ workoutIds().length }} Workouts</div>
     </section>
 
     <section class="card">
@@ -68,7 +68,7 @@ import { imageToDataUrl } from '../core/file-io';
 export class TrainingEditorComponent implements AfterViewInit {
   ps = inject(WorkoutService); router = inject(Router);
   private ts = inject(TrainingService); private route = inject(ActivatedRoute); private san = inject(DomSanitizer);
-  fmt = formatDuration; sec = workoutSeconds;
+  fmt = formatDuration; hms = formatHms; sec = workoutSeconds;
   @ViewChild('ed') ed!: ElementRef<HTMLElement>;
   id = signal<string | undefined>(undefined);
   name = ''; private html = '';

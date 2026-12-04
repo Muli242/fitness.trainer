@@ -4,7 +4,7 @@ import { ExerciseService } from '../core/exercise.service';
 import { LastUsedService } from '../core/last-used.service';
 import { WorkoutService } from '../core/workout.service';
 import { TrainingService } from '../core/training.service';
-import { formatDuration, workoutSeconds } from '../core/models';
+import { formatDuration, formatHms, workoutSeconds } from '../core/models';
 
 interface Last { kind: 'training' | 'workout'; name: string; image?: string; seconds: number; play: string[]; }
 
@@ -19,7 +19,7 @@ interface Last { kind: 'training' | 'workout'; name: string; image?: string; sec
                (click)="start(l)" (keydown.enter)="start(l)">
         @if (l.image) { <img class="card-img" [src]="l.image" alt=""> }
         <div class="last-title">{{ l.name }}</div>
-        <div class="muted">{{ l.kind === 'training' ? 'Training' : 'Workout' }} · {{ fmt(l.seconds) }}</div>
+        <div class="muted">{{ l.kind === 'training' ? 'Training' : 'Workout' }} · {{ l.kind === 'training' ? hms(l.seconds) : fmt(l.seconds) }}</div>
       </article>
     } @else {
       <p class="muted sub-text">Noch nichts trainiert. Lege ein Training an oder starte ein Workout.</p>
@@ -35,7 +35,7 @@ interface Last { kind: 'training' | 'workout'; name: string; image?: string; sec
 export class DashboardComponent {
   ts = inject(TrainingService); ps = inject(WorkoutService); es = inject(ExerciseService); private lu = inject(LastUsedService); private router = inject(Router);
   start(l: Last) { this.router.navigate(l.play); }
-  fmt = formatDuration;
+  fmt = formatDuration; hms = formatHms;
   greeting = (() => { const h = new Date().getHours(); return h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend'; })();
 
   /** zuletzt gestartetes Training bzw. Workout – nur, wenn es noch existiert */

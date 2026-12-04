@@ -14,7 +14,7 @@ export const fromKebab = (e: Event) => !!(e.target as HTMLElement | null)?.close
       @if (open()) {
         <div class="kebab-menu" role="menu">
           @for (i of items(); track i.label) {
-            <button type="button" role="menuitem" class="kebab-item" [class.danger]="i.danger" (click)="choose(i)">{{ i.label }}</button>
+            <button type="button" role="menuitem" class="kebab-item" [class.danger]="i.danger" (click)="$event.stopPropagation(); choose(i)">{{ i.label }}</button>
           }
         </div>
       }

@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { WorkoutService } from '../core/workout.service';
 import { TrainingService } from '../core/training.service';
-import { Training, formatDuration, workoutSeconds } from '../core/models';
+import { Training, formatHms, workoutSeconds } from '../core/models';
 import { KebabComponent, KebabItem, fromKebab } from '../shared/kebab.component';
 
 @Component({
@@ -24,7 +24,7 @@ import { KebabComponent, KebabItem, fromKebab } from '../shared/kebab.component'
     <a class="fab" routerLink="/trainings/new" aria-label="Neues Training" title="Neues Training">+</a>`,
 })
 export class TrainingListComponent {
-  ts = inject(TrainingService); private ps = inject(WorkoutService); private router = inject(Router); fmt = formatDuration;
+  ts = inject(TrainingService); private ps = inject(WorkoutService); private router = inject(Router); fmt = formatHms;
   total(t: Training) { return t.workoutIds.reduce((s, id) => s + workoutSeconds(this.ps.get(id)), 0); }
   open(t: Training, e: Event) { if (!fromKebab(e)) this.router.navigate(['/trainings', t.id]); }
   menu(t: Training): KebabItem[] {

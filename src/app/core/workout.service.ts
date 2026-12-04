@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { WorkoutEntry, WorkoutItem, Workout, clampRounds } from './models';
+import { WorkoutEntry, WorkoutItem, Workout, clampRounds, isWorkoutType } from './models';
 import { ImportResult } from './file-io';
 
 const KEY = 'ft_workouts';
@@ -13,6 +13,12 @@ export class WorkoutService {
   save(p: Workout) {
     const list = this.workouts();
     this.persist(list.some(x => x.id === p.id) ? list.map(x => x.id === p.id ? p : x) : [...list, p]);
+  }
+  /** vertauscht zwei Workouts in der Reihenfolge */
+  swap(a: string, b: string) {
+    const l = [...this.workouts()], i = l.findIndex(x => x.id === a), j = l.findIndex(x => x.id === b);
+    if (i < 0 || j < 0) return;
+    [l[i], l[j]] = [l[j], l[i]]; this.persist(l);
   }
   remove(id: string) { this.persist(this.workouts().filter(p => p.id !== id)); }
   newId() { return crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2); }
@@ -49,6 +55,7 @@ export class WorkoutService {
     });
     if (!items.length) return null;
     return { id: typeof p.id === 'string' && p.id ? p.id : this.newId(), name: p.name.trim(),
-      description: typeof p.description === 'string' ? p.description : '', items, rounds: clampRounds(p.rounds) };
+      description: typeof p.description === 'string' ? p.description : '', items, rounds: clampRounds(p.rounds),
+      ...(isWorkoutType(p.type) && p.type !== 'none' ? { type: p.type } : {}) };
   }
 }

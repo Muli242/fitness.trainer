@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ExerciseService } from '../core/exercise.service';
 import { WorkoutService } from '../core/workout.service';
-import { Exercise, WorkoutEntry, WorkoutGroup, WorkoutItem, clampRounds, colorEntries, colorOf, expandEntries, formatDuration, isGroup } from '../core/models';
+import { Exercise, WorkoutEntry, WorkoutGroup, WorkoutItem, clampRounds, colorEntries, colorOf, expandEntries, formatDuration, isGroup, WORKOUT_TYPES, WorkoutType } from '../core/models';
 
 @Component({
   selector: 'app-workout-editor', standalone: true, imports: [FormsModule],
@@ -11,6 +11,7 @@ import { Exercise, WorkoutEntry, WorkoutGroup, WorkoutItem, clampRounds, colorEn
     <section class="card pe-head">
       <h2>{{ id() ? 'Workout bearbeiten' : 'Neuer Workout' }}</h2>
       <label>Name<input class="field" [(ngModel)]="name" placeholder="z. B. Morgen-Mobility"></label>
+      <label>Typ<select class="field" [(ngModel)]="type">@for (t of types; track t) { <option [value]="t">{{ t }}</option> }</select></label>
       <label>Beschreibung<textarea class="field" rows="2" [(ngModel)]="description"></textarea></label>
       <label>Runden (Durchläufe der gesamten Übungsfolge)
         <input class="field" type="number" min="1" max="20" step="1" [ngModel]="rounds()" (ngModelChange)="rounds.set(clamp($event))"></label>
@@ -85,7 +86,7 @@ export class WorkoutEditorComponent {
   es = inject(ExerciseService); private ps = inject(WorkoutService); router = inject(Router); private route = inject(ActivatedRoute);
   fmt = formatDuration; clamp = clampRounds;
   id = signal<string | undefined>(undefined);
-  name = ''; description = '';
+  name = ''; description = ''; type: WorkoutType = 'none'; types = WORKOUT_TYPES;
   entries = signal<WorkoutEntry[]>([]);
   rounds = signal(1);
   sel = signal<Set<number>>(new Set());
@@ -101,7 +102,7 @@ export class WorkoutEditorComponent {
     if (p) {
       // Duplikat: wie ein neues Workout (ohne id), wird erst beim Speichern angelegt
       if (id) this.id.set(p.id);
-      this.name = id ? p.name : `${p.name} (Kopie)`.slice(0, 80); this.description = p.description; this.rounds.set(clampRounds(p.rounds ?? 1));
+      this.name = id ? p.name : `${p.name} (Kopie)`.slice(0, 80); this.description = p.description; this.type = p.type ?? 'none'; this.rounds.set(clampRounds(p.rounds ?? 1));
       this.entries.set(p.items.map(e => isGroup(e) ? { ...e, id: id ? (e.id ?? this.gid()) : this.gid(), items: e.items.map(i => ({ ...i })) } : { ...e }));
     }
   }
@@ -151,7 +152,7 @@ export class WorkoutEditorComponent {
   ungroup(i: number) { this.edit(l => l.flatMap((e, x) => x === i ? (e as WorkoutGroup).items : [e])); }
 
   save() {
-    this.ps.save({ id: this.id() ?? this.ps.newId(), name: this.name.trim(), description: this.description.trim(), items: this.entries(), rounds: this.rounds() });
+    this.ps.save({ id: this.id() ?? this.ps.newId(), name: this.name.trim(), description: this.description.trim(), items: this.entries(), rounds: this.rounds(), ...(this.type !== 'none' ? { type: this.type } : {}) });
     this.router.navigate(['/workouts']);
   }
 }

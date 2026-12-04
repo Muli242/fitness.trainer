@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fitness Trainer">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>try{var M={dark:['dark','#0f172a'],light:['light','#f8fafc'],training:['light','#f8f9fa'],blue:['light','#f3f6fb'],forest:['dark','#0b1a14']},t=localStorage.getItem('ft_theme'),m=M[t];if(m){var d=document.documentElement.dataset;d.theme=t;d.mode=m[0];document.querySelector('meta[name=theme-color]').setAttribute('content',m[1]);document.documentElement.style.background=m[1]}}catch(e){}</script>
+<script>try{var M={dark:['dark','#0f172a'],training:['light','#f8f9fa'],blue:['light','#f3f6fb'],forest:['dark','#0b1a14']},t=localStorage.getItem('ft_theme'),t=t==='light'?'training':t,m=M[t];if(m){var d=document.documentElement.dataset;d.theme=t;d.mode=m[0];document.querySelector('meta[name=theme-color]').setAttribute('content',m[1]);document.documentElement.style.background=m[1]}}catch(e){}</script>
 <style>
 /* Hintergrund sofort, damit vor dem Laden der Styles nichts Weißes aufblitzt */
 html{background:#0f172a}

@@ -90,7 +90,7 @@ import { Exercise, PAUSE_COLOR, Workout, colorOf, expandWorkout, formatDuration,
           <h3>Ziel &amp; Wirkung</h3><p>{{ pu.ex.purpose }}</p>
           @if (pu.ex.steps.length) {
             <h3>Ausführung</h3>
-            <ol>@for (st of pu.ex.steps; track $index) { <li [innerHTML]="st"></li> }</ol>
+            @if (pu.ex.steps.length === 1) { <p [innerHTML]="pu.ex.steps[0]"></p> } @else { <ol>@for (st of pu.ex.steps; track $index) { <li [innerHTML]="st"></li> }</ol> }
           }
           @if (pu.ex.note) { <div class="note">{{ pu.ex.note }}</div> }
           @if (pu.ex.safety) { <div class="note danger">{{ pu.ex.safety }}</div> }
@@ -192,7 +192,7 @@ export class PlayerComponent implements OnDestroy {
     this.cd.set(n); this.snd.tick();
     this.cdTimer = setInterval(() => {
       n--;
-      if (n <= 0) { this.cancelCountdown(); this.snd.play(); this.start(); }
+      if (n <= 0) { this.cancelCountdown(); this.snd.playEvent(this.current()?.pause ? 'pauseStart' : 'exStart'); this.start(); }
       else { this.cd.set(n); this.snd.tick(); }
     }, 1000);
   }
@@ -215,9 +215,19 @@ export class PlayerComponent implements OnDestroy {
   private tick() {
     const ms = Math.max(0, this.end - Date.now());
     this.ms.set(ms);
-    if (ms === 0) { this.snd.play(); this.next(true); }
+    const c = this.current(), left = Math.ceil(ms / 1000);
+    if (c && ms > 0) {
+      if (this.halfIdx !== this.idx() && !c.pause && c.durationSeconds >= 6 && this.frac() >= 0.5) { this.halfIdx = this.idx(); this.snd.playEvent('half'); }
+      const n = c.pause ? this.snd.cfg().pauseCdSec : this.snd.cfg().exCdSec, key = `${this.idx()}:${left}`;
+      if (n > 0 && left <= n && left < c.durationSeconds && this.cdKey !== key) { this.cdKey = key; this.snd.playEvent(c.pause ? 'pauseCd' : 'exCd'); }
+    }
+    if (ms === 0) this.next(true);
   }
+  private halfIdx = -1; private cdKey = '';
+  /** Allgemeines Zurücksetzen der Ton-Marken (Halbzeit, Countdown) */
+  private resetMarks() { this.halfIdx = -1; this.cdKey = ''; }
   prev() {
+    this.resetMarks();
     if (this.idx() === 0) return;
     const was = this.running(); clearInterval(this.t);
     this.idx.update(i => i - 1); this.ms.set(this.current()!.durationSeconds * 1000);
@@ -228,16 +238,23 @@ export class PlayerComponent implements OnDestroy {
     const cur = this.current(), nxt = this.rows()[this.idx() + 1];
     if (!nxt) {
       this.markWorkout(cur);
+      if (keepRunning) this.snd.playEvent(this.trainingComplete() ? 'trainingEnd' : 'workoutEnd');
       this.running.set(false); this.release(); this.ms.set(0); this.done.set(true);
       if (this.ctx) this.backTimer = setTimeout(() => this.back(), 2500);   // zurück in die Training-Ansicht
       return;
     }
     if (nxt.workoutIndex !== cur?.workoutIndex) this.markWorkout(cur);               // Workout abgeschlossen
+    if (keepRunning) this.snd.playEvent(cur?.round && cur.round !== nxt.round ? 'roundEnd' : nxt.pause ? 'pauseStart' : 'exStart');
     this.idx.update(i => i + 1); this.ms.set(this.current()!.durationSeconds * 1000);
     if (keepRunning) this.start(); else this.pause();
   }
-  reset() { this.pause(); this.ms.set((this.current()?.durationSeconds ?? 0) * 1000); }
-  restart() { this.started = false; this.done.set(false); this.idx.set(0); this.ms.set((this.current()?.durationSeconds ?? 0) * 1000); }
+  /** alle Workouts des Trainings abgehakt (nach dem Markieren des letzten) */
+  private trainingComplete() {
+    const t = this.ctx ? this.ts.get(this.ctx) : undefined;
+    return !!t && t.workoutIds.every((id, i) => !this.ps.get(id) || this.progress.done(t.id).includes(i));
+  }
+  reset() { this.resetMarks(); this.pause(); this.ms.set((this.current()?.durationSeconds ?? 0) * 1000); }
+  restart() { this.resetMarks(); this.started = false; this.done.set(false); this.idx.set(0); this.ms.set((this.current()?.durationSeconds ?? 0) * 1000); }
 
   private async acquire() { try { this.lock = await navigator.wakeLock?.request('screen'); } catch { /* nicht unterstützt */ } }
   private release() { this.lock?.release().catch(() => {}); this.lock = undefined; }

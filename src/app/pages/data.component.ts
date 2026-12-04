@@ -3,11 +3,12 @@ import { FormsModule } from '@angular/forms';
 import { ExerciseService } from '../core/exercise.service';
 import { WorkoutService } from '../core/workout.service';
 import { TrainingService } from '../core/training.service';
+import { SettingsIO } from '../core/settings-io.service';
 import { downloadJson, importMessage, readJsonFile, today } from '../core/file-io';
 
-type Key = 'exercises' | 'workouts' | 'trainings';
-const LABEL: Record<Key, string> = { exercises: 'Eigene Übungen', workouts: 'Workouts', trainings: 'Trainings' };
-const KEYS: Key[] = ['exercises', 'workouts', 'trainings'];
+type Key = 'exercises' | 'workouts' | 'trainings' | 'settings';
+const LABEL: Record<Key, string> = { exercises: 'Eigene Übungen', workouts: 'Workouts', trainings: 'Trainings', settings: 'Einstellungen' };
+const KEYS: Key[] = ['exercises', 'workouts', 'trainings', 'settings'];
 
 @Component({
   selector: 'app-data', standalone: true, imports: [FormsModule],
@@ -42,14 +43,14 @@ const KEYS: Key[] = ['exercises', 'workouts', 'trainings'];
     </div>`,
 })
 export class DataComponent {
-  private es = inject(ExerciseService); private ws = inject(WorkoutService); private ts = inject(TrainingService);
+  private es = inject(ExerciseService); private ws = inject(WorkoutService); private ts = inject(TrainingService); private io = inject(SettingsIO);
   keys = KEYS; label = LABEL;
   exp = signal(new Set<Key>(KEYS)); imp = signal(new Set<Key>());
   found = signal<Record<Key, number> | null>(null);
   msg = signal(''); err = signal(false);
   private raw: any = null;
 
-  count(k: Key) { return k === 'exercises' ? this.es.customList().length : k === 'workouts' ? this.ws.workouts().length : this.ts.trainings().length; }
+  count(k: Key) { return k === 'settings' ? 1 : k === 'exercises' ? this.es.customList().length : k === 'workouts' ? this.ws.workouts().length : this.ts.trainings().length; }
   toggle(s: ReturnType<typeof signal<Set<Key>>>, k: Key) { s.update(v => { const n = new Set(v); n.has(k) ? n.delete(k) : n.add(k); return n; }); }
 
   export() {
@@ -57,6 +58,7 @@ export class DataComponent {
     if (this.exp().has('exercises')) out.exercises = this.es.customList();
     if (this.exp().has('workouts')) out.workouts = this.ws.workouts();
     if (this.exp().has('trainings')) out.trainings = this.ts.trainings();
+    if (this.exp().has('settings')) out.settings = this.io.snapshot();
     downloadJson(`fitness-trainer-${today()}.json`, out);
   }
 
@@ -67,8 +69,8 @@ export class DataComponent {
     try {
       const raw: any = await readJsonFile(f); this.raw = raw;
       const n = (a: unknown) => Array.isArray(a) ? a.length : 0;
-      const found = { exercises: n(raw?.exercises), workouts: n(raw?.workouts ?? raw?.plans), trainings: n(raw?.trainings) };
-      if (!KEYS.some(k => found[k])) throw new Error('Keine Übungen, Workouts oder Trainings gefunden. Reine Listen bitte über die jeweilige Seite importieren.');
+      const found = { exercises: n(raw?.exercises), workouts: n(raw?.workouts ?? raw?.plans), trainings: n(raw?.trainings), settings: raw?.settings && typeof raw.settings === 'object' ? 1 : 0 };
+      if (!KEYS.some(k => found[k])) throw new Error('Keine Übungen, Workouts, Trainings oder Einstellungen gefunden. Reine Listen bitte über die jeweilige Seite importieren.');
       this.found.set(found); this.imp.set(new Set(KEYS.filter(k => found[k])));
     } catch (e) { this.msg.set((e as Error).message); this.err.set(true); }
   }
@@ -80,6 +82,7 @@ export class DataComponent {
       if (this.imp().has('exercises') && f.exercises) parts.push(importMessage(this.es.importData({ exercises: this.raw.exercises }), 'Übungen'));
       if (this.imp().has('workouts') && f.workouts) parts.push(importMessage(this.ws.importData(this.raw), 'Workouts'));
       if (this.imp().has('trainings') && f.trainings) parts.push(importMessage(this.ts.importData({ trainings: this.raw.trainings }), 'Trainings'));
+      if (this.imp().has('settings') && f.settings) { this.io.apply(this.raw.settings); parts.push('Einstellungen übernommen.'); }
       this.msg.set(parts.join(' ')); this.err.set(false); this.found.set(null);
     } catch (e) { this.msg.set([...parts, (e as Error).message].join(' ')); this.err.set(true); }
   }

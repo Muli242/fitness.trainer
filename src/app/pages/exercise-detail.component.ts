@@ -17,7 +17,7 @@ import { KebabComponent, KebabItem } from '../shared/kebab.component';
         <h3>Ziel &amp; Wirkung</h3><p>{{ e.purpose }}</p>
         @if (e.steps.length) {
           <h3>Ausführung</h3>
-          <ol>@for (s of e.steps; track $index) { <li [innerHTML]="s"></li> }</ol>
+          @if (e.steps.length === 1) { <p [innerHTML]="e.steps[0]"></p> } @else { <ol>@for (s of e.steps; track $index) { <li [innerHTML]="s"></li> }</ol> }
         }
         @if (e.note) { <div class="note">{{ e.note }}</div> }
         @if (e.safety) { <div class="note danger">{{ e.safety }}</div> }

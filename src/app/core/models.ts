@@ -35,7 +35,11 @@ export function itemColors(items: WorkoutItem[]): string[] {
   let k = 0;
   return items.map(i => i.pause ? PAUSE_COLOR : PALETTE[k++ % PALETTE.length]);
 }
-export interface Workout { id: string; name: string; description: string; items: WorkoutEntry[]; rounds?: number; }
+/** Typ eines Workouts (nur im Editor sichtbar, in der Liste filterbar) */
+export const WORKOUT_TYPES = ['none', 'warm up', 'cardio up', 'wod', 'circle', 'finisher', 'mini', 'mobility'] as const;
+export type WorkoutType = typeof WORKOUT_TYPES[number];
+export const isWorkoutType = (t: unknown): t is WorkoutType => (WORKOUT_TYPES as readonly unknown[]).includes(t);
+export interface Workout { id: string; name: string; description: string; items: WorkoutEntry[]; rounds?: number; type?: WorkoutType; }
 
 export function formatDuration(sec: number): string {
   const m = Math.floor(sec / 60), s = sec % 60;

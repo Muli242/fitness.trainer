@@ -12,9 +12,13 @@ Installation auf Handy/Tablet setzt Auslieferung per HTTPS voraus.
 
 ## Designs
 
-Fünf Designs (Settings → Design): Dojo Dunkel, Hell & Frisch, Trainingsplan, Hell & Blau, Wald Dunkel. Aufbau und Variablen wie im Karate-Do Trainer
+Vier Designs (Settings → Design): Dojo Dunkel, Trainingsplan, Hell & Blau, Wald Dunkel. Aufbau und Variablen wie im Karate-Do Trainer
 (`--bg-color`, `--card-bg`, `--accent-color`, `--accent-fill` für Flächen mit weißer Schrift, `--accent-glow` …). Neues Design:
 1. Block `:root[data-theme='<id>']` in `src/styles.css`
 2. Eintrag in `THEMES` in `src/app/core/theme.service.ts` (Name, Vorschaufarben, Statusleistenfarbe)
 3. ID im Start-Skript in `src/index.html` ergänzen
 Regeln: keine festen Farben in Komponenten, Textfarben mit mindestens 4,5 : 1 Kontrast.
+
+## Signaltöne
+
+Settings → Signaltöne: eigener Ton je Ereignis (Übungsbeginn, Halbzeit, Runde beendet, Pause beginnt, Workout beendet, Countdown zum Übungs- bzw. Pausenende mit 0–5 Sekunden, Training beendet). Alle Töne werden per WebAudio erzeugt (`core/sound.service.ts`). Die Einstellungen lassen sich über „Daten“ mit exportieren und importieren.

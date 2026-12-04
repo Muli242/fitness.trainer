@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { SettingsService } from '../core/settings.service';
 import { ThemeService } from '../core/theme.service';
 import { StorageService } from '../core/storage.service';
-import { SOUNDS, SoundService } from '../core/sound.service';
+import { SOUNDS, SOUND_EVENTS, SoundService } from '../core/sound.service';
 
 @Component({
   selector: 'app-settings', standalone: true,
@@ -16,15 +16,24 @@ import { SOUNDS, SoundService } from '../core/sound.service';
       </select>
       <p class="muted">Countdown mit Piepton vor dem Start eines Workouts.</p>
 
-      <h3>Signalton</h3>
-      <div class="sound-row">
-        <select class="search-bar" aria-label="Signalton" (change)="snd.set($any($event.target).value)">
-          @for (s of sounds; track s.id) { <option [value]="s.id" [selected]="snd.sound() === s.id">{{ s.name }}</option> }
-        </select>
-        <button class="btn secondary" (click)="snd.play()" aria-label="Probehören" title="Probehören">▶</button>
-      </div>
+      <h3>Signaltöne</h3>
+      <p class="muted">Für jedes Ereignis ein eigener Ton. Die Töne werden in der App erzeugt – keine Fremddateien, keine Lizenzfragen.</p>
+      @for (e of events; track e.id) {
+        <div class="sound-label">{{ e.label }}</div>
+        <div class="sound-row">
+          <select class="search-bar" [attr.aria-label]="e.label" (change)="snd.setSound(e.id, $any($event.target).value)">
+            @for (s of sounds; track s.id) { <option [value]="s.id" [selected]="snd.cfg().sounds[e.id] === s.id">{{ s.name }}</option> }
+          </select>
+          @if (e.cd; as k) {
+            <select class="search-bar sec" [attr.aria-label]="e.label + ': Sekunden'" (change)="snd.setSeconds(k, +$any($event.target).value)">
+              <option value="0" [selected]="snd.cfg()[k] === 0">Aus</option>
+              @for (n of cdSecs; track n) { <option [value]="n" [selected]="snd.cfg()[k] === n">{{ n }} s</option> }
+            </select>
+          }
+          <button class="btn secondary" (click)="snd.play(snd.cfg().sounds[e.id])" aria-label="Probehören" title="Probehören">▶</button>
+        </div>
+      }
       <label class="row check-row"><input type="checkbox" [checked]="snd.vibration()" (change)="snd.setVibration($any($event.target).checked)"> Zusätzlich vibrieren</label>
-      <p class="muted">Ertönt beim Start und am Ende jeder Einheit. Die Töne werden in der App erzeugt – keine Fremddateien, keine Lizenzfragen.</p>
 
       <h3>Design</h3>
       <div class="themes" role="radiogroup" aria-label="Design">
@@ -42,6 +51,6 @@ import { SOUNDS, SoundService } from '../core/sound.service';
     </section>`,
 })
 export class SettingsComponent {
-  settings = inject(SettingsService); theme = inject(ThemeService); storage = inject(StorageService); snd = inject(SoundService); sounds = SOUNDS;
+  settings = inject(SettingsService); theme = inject(ThemeService); storage = inject(StorageService); snd = inject(SoundService); sounds = SOUNDS; events = SOUND_EVENTS; cdSecs = [1, 2, 3, 4, 5];
   secs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 }

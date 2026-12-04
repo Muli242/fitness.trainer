@@ -4,6 +4,7 @@ import { WorkoutService } from '../core/workout.service';
 import { ProgressService } from '../core/progress.service';
 import { TrainingService } from '../core/training.service';
 import { formatDuration, workoutSeconds } from '../core/models';
+import { SoundService } from '../core/sound.service';
 import { KebabComponent, KebabItem } from '../shared/kebab.component';
 
 @Component({
@@ -35,7 +36,8 @@ import { KebabComponent, KebabItem } from '../shared/kebab.component';
 
         <h3>Workouts <span class="progress-info">{{ doneCount() }} / {{ entries().length }} erledigt</span></h3>
         @for (e of entries(); track e.i) {
-          <div class="item" [class.done]="doneSet().has(e.i)">
+          <div class="item" [class.done]="doneSet().has(e.i)" [class.pressing]="pressing() === e.i"
+               (pointerdown)="pressStart(e.i, $event)" (pointermove)="pressMove($event)" (pointerup)="pressEnd()" (pointerleave)="pressEnd()" (pointercancel)="pressEnd()">
             @if (doneSet().has(e.i)) { <span class="nr check" aria-label="erledigt">✓</span> } @else { <span class="nr">{{ $index + 1 }}</span> }
             <span class="grow"><span class="pname">{{ e.p.name }}</span>
               <small class="sub-dur">{{ fmt(sec(e.p)) }}@if ((e.p.rounds ?? 1) > 1) { · {{ e.p.rounds }} Runden }</small></span>
@@ -43,6 +45,7 @@ import { KebabComponent, KebabItem } from '../shared/kebab.component';
                aria-label="Workout einzeln starten" title="Workout einzeln starten">▶</a>
           </div>
         }
+        <p class="muted hint">Workout 2 Sekunden gedrückt halten: als absolviert markieren bzw. Markierung entfernen.</p>
         @if (doneCount()) { <div class="row" style="margin-top:.5rem"><button class="linkbtn" (click)="progress.reset(t.id)">Markierungen zurücksetzen</button></div> }
         @if (t.showStartAll) { <div class="row"><a class="btn primary" [routerLink]="['/trainings', t.id, 'play']" (click)="progress.reset(t.id)">▶ Training starten</a></div> }
       </article>
@@ -69,6 +72,24 @@ export class TrainingDetailComponent {
         if (t && confirm(`„${t.name}“ wirklich löschen?`)) { this.ts.remove(t.id); this.router.navigate(['/trainings']); }
       } },
     ];
+  }
+  private snd = inject(SoundService);
+  /** Langer Druck (2 s) auf ein Workout: absolviert abhaken bzw. wieder entfernen */
+  pressing = signal<number | null>(null); private pt?: ReturnType<typeof setTimeout>; private px = 0; private py = 0;
+  pressStart(i: number, ev: PointerEvent) {
+    if ((ev.target as HTMLElement).closest('a,button')) return;
+    this.pressEnd(); this.px = ev.clientX; this.py = ev.clientY; this.pressing.set(i);
+    this.pt = setTimeout(() => this.pressDone(i), 2000);
+  }
+  pressMove(ev: PointerEvent) { if (this.pressing() !== null && Math.hypot(ev.clientX - this.px, ev.clientY - this.py) > 12) this.pressEnd(); }   // Scrollen bricht ab
+  pressEnd() { clearTimeout(this.pt); this.pressing.set(null); }
+  private pressDone(i: number) {
+    this.pressing.set(null);
+    if (this.doneSet().has(i)) this.progress.unmark(this.id, i);
+    else {
+      this.progress.mark(this.id, i);
+      if (this.entries().every(e => this.doneSet().has(e.i))) this.snd.playEvent('trainingEnd'); else navigator.vibrate?.(60);
+    }
   }
   fmt = formatDuration; sec = workoutSeconds;
   tr = computed(() => this.ts.get(this.id));

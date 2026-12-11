@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { APP_VERSION } from '../core/app-info';
+import { Component, inject } from '@angular/core';
+import { APP_BUILD, APP_VERSION } from '../core/app-info';
+import { UpdateService } from '../core/update.service';
 
 @Component({
   selector: 'app-about', standalone: true,
@@ -7,6 +8,11 @@ import { APP_VERSION } from '../core/app-info';
     <section class="card">
       <h2>About</h2>
       <div class="stats compact"><div class="stat-box"><span class="stat-label">Version</span><span class="stat-value">{{ version }}</span></div></div>
+      @if (upd.native) {
+        <div class="row"><button class="btn secondary" type="button" [disabled]="upd.checking()" (click)="upd.check(true)">Nach Updates suchen</button>
+          @if (upd.available(); as u) { <button class="btn primary" type="button" (click)="upd.download()">Version {{ u.version }} herunterladen</button> }</div>
+        @if (upd.status()) { <p class="muted center" role="status">{{ upd.status() }}</p> }
+      }
       <h3>Worum geht's?</h3>
       <p>Fitness Trainer führt dich Schritt für Schritt durch dein Training – mit Timer, Countdown und Pausen.</p>
       <h3>So ist es aufgebaut</h3>
@@ -18,4 +24,4 @@ import { APP_VERSION } from '../core/app-info';
       <p class="muted">Alle Daten liegen nur auf diesem Gerät. Über „Daten“ kannst du sie sichern und auf andere Geräte übertragen.</p>
     </section>`,
 })
-export class AboutComponent { version = APP_VERSION; }
+export class AboutComponent { version = APP_VERSION + (APP_BUILD ? ` (Build ${APP_BUILD})` : ''); upd = inject(UpdateService); }

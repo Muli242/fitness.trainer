@@ -1,4 +1,5 @@
 import { Injectable, effect, signal } from '@angular/core';
+import { applySystemBars } from './system-bars';
 
 export type Theme = 'dark' | 'training' | 'blue' | 'forest';
 export interface ThemeInfo { id: Theme; name: string; text: string; mode: 'dark' | 'light'; colors: [bg: string, surface: string, accent: string]; bar: string; }
@@ -21,6 +22,7 @@ export class ThemeService {
       d['theme'] = t.id; d['mode'] = t.mode;
       try { localStorage.setItem('ft_theme', t.id); } catch { /* ignorieren */ }
       document.querySelector('meta[name=theme-color]')?.setAttribute('content', t.bar);
+      applySystemBars(t.bar, t.mode === 'light');   // APK: Status- und Navigationsleiste in App-Farbe, Symbolfarbe passend
     });
   }
   private initial(): Theme {

@@ -323,3 +323,7 @@ button.fab{border:none;cursor:pointer;font-family:inherit}
 .fab-act{display:flex;align-items:center;gap:.7rem;background:none;border:none;padding:0;cursor:pointer;color:var(--primary-color);text-decoration:none;font:inherit}
 .fab-lbl{background:var(--modal-bg,#1e293b);border:1px solid var(--card-border);border-radius:999px;padding:.45rem .95rem;font-size:.95rem;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .fab-mini{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;background:var(--modal-bg,#1e293b);border:1px solid var(--card-border);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+
+/* Update-Hinweis (APK) */
+.update-bar{flex:none;display:flex;align-items:center;gap:.6rem;margin:0 0 .6rem;padding:.55rem .75rem;border-radius:16px;background:var(--card-bg);border:1px solid var(--accent-color);font-size:.95rem}
+.update-bar .btn{padding:.45rem .9rem}.update-bar .icon{width:36px;height:36px}

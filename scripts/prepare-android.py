@@ -10,7 +10,8 @@ Was passiert:
   3. Version: versionName aus src/app/core/app-info.ts, versionCode aus GITHUB_RUN_NUMBER bzw. Zeitstempel
   4. Feste Debug-Signatur (scripts/debug.keystore), damit neue APKs über die alte installiert werden können
   5. Startbild: einfarbig dunkel (die App zeigt danach ihren eigenen Splash) statt Capacitor-Logo
-  6. Symbole: App-Icon aus public/icons (benötigt Pillow, sonst Standard-Symbol)
+  6. Status-/Navigationsleiste: Plugin „ThemeBars“ (Farbe + Symbolfarbe je Design, Aufruf in src/app/core/system-bars.ts)
+  7. Symbole: App-Icon aus public/icons (benötigt Pillow, sonst Standard-Symbol)
 """
 import os, pathlib, re, sys, time
 
@@ -32,10 +33,17 @@ java_dir = AND / 'app/src/main/java' / pathlib.Path(*app_id.split('.'))
 java_dir.mkdir(parents=True, exist_ok=True)
 write(java_dir / 'MainActivity.java', f'''package {app_id};
 
+import android.os.Bundle;
 import android.webkit.WebSettings;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {{
+  @Override
+  public void onCreate(Bundle savedInstanceState) {{
+    registerPlugin(ThemeBarsPlugin.class);   // Status-/Navigationsleiste einfärben
+    super.onCreate(savedInstanceState);
+  }}
+
   @Override
   public void onStart() {{
     super.onStart();
@@ -44,6 +52,45 @@ public class MainActivity extends BridgeActivity {{
     s.setSupportZoom(true);
     s.setBuiltInZoomControls(true);
     s.setDisplayZoomControls(false);   // keine +/- Knöpfe, nur die Geste
+  }}
+}}
+''')
+
+# Plugin: Farbe der Status- und Navigationsleiste + passende Symbolfarbe
+write(java_dir / 'ThemeBarsPlugin.java', f'''package {app_id};
+
+import android.graphics.Color;
+import android.view.Window;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "ThemeBars")
+public class ThemeBarsPlugin extends Plugin {{
+  @PluginMethod
+  public void set(final PluginCall call) {{
+    final String color = call.getString("color", "{BG}");
+    final boolean light = Boolean.TRUE.equals(call.getBoolean("light", false));   // heller Hintergrund → dunkle Symbole
+    getActivity().runOnUiThread(new Runnable() {{
+      @Override
+      public void run() {{
+        try {{
+          Window w = getActivity().getWindow();
+          int c = Color.parseColor(color);
+          w.setStatusBarColor(c);
+          w.setNavigationBarColor(c);
+          WindowInsetsControllerCompat ctl = WindowCompat.getInsetsController(w, w.getDecorView());
+          ctl.setAppearanceLightStatusBars(light);
+          ctl.setAppearanceLightNavigationBars(light);
+          call.resolve();
+        }} catch (Exception e) {{
+          call.reject(e.getMessage());
+        }}
+      }}
+    }});
   }}
 }}
 ''')
@@ -83,9 +130,12 @@ res = AND / 'app/src/main/res'
 (res / 'values').mkdir(parents=True, exist_ok=True)
 write(res / 'values/ft_colors.xml', f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ft_bg">{BG}</color>\n</resources>\n')
 st = res / 'values/styles.xml'
-if st.exists(): write(st, read(st).replace('@drawable/splash', '@color/ft_bg'))
+if st.exists():
+    x = read(st).replace('@drawable/splash', '@color/ft_bg')
+    x = re.sub(r'(<style name="AppTheme\.NoActionBar"[^>]*>)', r'\1\n        <item name="android:statusBarColor">@color/ft_bg</item>\n        <item name="android:navigationBarColor">@color/ft_bg</item>', x, count=1)
+    write(st, x)
 
-# 6) Symbole
+# 7) Symbole
 try:
     from PIL import Image
     icons = ROOT / 'public/icons'

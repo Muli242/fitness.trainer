@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { StorageService } from './core/storage.service';
 import { ThemeService } from './core/theme.service';
 import { OrientationService } from './core/orientation.service';
+import { UpdateService } from './core/update.service';
 
 @Component({
   selector: 'app-root', standalone: true, imports: [RouterOutlet, RouterLink, RouterLinkActive],
@@ -15,6 +16,13 @@ import { OrientationService } from './core/orientation.service';
         </div>
         <p class="sub">Dein Training. Dein Workout.</p>
       </header>
+      @if (upd.banner(); as u) {
+        <div class="update-bar" role="status">
+          <span class="grow">Neue Version {{ u.version }} verfügbar</span>
+          <button class="btn primary" type="button" (click)="upd.download()">Herunterladen</button>
+          <button class="icon" type="button" (click)="upd.later()" aria-label="Später" title="Später">✕</button>
+        </div>
+      }
       <main><router-outlet /></main>
     </div>
     <nav class="nav" [class.active]="open()" [attr.aria-hidden]="!open()" aria-label="Hauptmenü">
@@ -30,6 +38,7 @@ import { OrientationService } from './core/orientation.service';
 })
 export class AppComponent {
   open = signal(false);
+  upd = inject(UpdateService);
   private storage = inject(StorageService);   // fordert beim Start dauerhaften Speicher an
   private orientation = inject(OrientationService);   // setzt die gespeicherte feste Ausrichtung beim Start
   private theme = inject(ThemeService);       // setzt Design und Statusleistenfarbe beim Start

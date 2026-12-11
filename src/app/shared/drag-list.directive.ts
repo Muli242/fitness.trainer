@@ -41,7 +41,7 @@ export class DragListDirective implements OnDestroy {
     const it = h?.closest('[data-drag]') as HTMLElement | null;
     if (!h || !it || it.parentElement !== this.host) return;   // Griff gehört zu einer anderen (inneren/äußeren) Liste
     e.preventDefault();
-    this.items = [...this.host.children].filter(c => (c as HTMLElement).hasAttribute('data-drag')) as HTMLElement[];
+    this.items = Array.from(this.host.children).filter(c => (c as HTMLElement).hasAttribute('data-drag')) as HTMLElement[];
     this.from = this.to = this.items.indexOf(it);
     this.item = it; this.handle = h; this.pid = e.pointerId; this.orig = it.getBoundingClientRect();
     this.scroller = this.host.closest('main');

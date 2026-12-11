@@ -13,7 +13,7 @@ import { KebabComponent, KebabItem } from '../shared/kebab.component';
     @if (tr(); as t) {
       <article class="card">
         @if (t.image && t.description) {
-          <div class="flip" [class.flipped]="flipped()" (pointerdown)="down($event)" (pointerup)="up($event)" (pointercancel)="sx = null">
+          <div class="flip" [class.flipped]="flipped()" (pointerdown)="down($event)" (pointerup)="up($event)" (pointercancel)="cancel($event)">
             <div class="flip-in">
               <div class="flip-face front" [attr.inert]="flipped() ? '' : null" (click)="front()">
                 <img class="cover" [src]="t.image" alt="">
@@ -56,8 +56,16 @@ export class TrainingDetailComponent {
   private id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
   /** Wendekarte: Bild vorne, Beschreibung hinten; Wechsel per Tippen oder Wischen */
   flipped = signal(false); sx: number | null = null; sy = 0; private swiped = false;
-  down(e: PointerEvent) { this.sx = e.clientX; this.sy = e.clientY; this.swiped = false; }
+  private ptrs = new Set<number>();
+  /** ein zweiter Finger (Zoom-Geste) bricht das Wischen ab */
+  down(e: PointerEvent) {
+    this.ptrs.add(e.pointerId);
+    if (this.ptrs.size > 1) { this.sx = null; return; }
+    this.sx = e.clientX; this.sy = e.clientY; this.swiped = false;
+  }
+  cancel(e: PointerEvent) { this.ptrs.delete(e.pointerId); this.sx = null; }
   up(e: PointerEvent) {
+    this.ptrs.delete(e.pointerId);
     if (this.sx === null) return;
     const dx = e.clientX - this.sx, dy = e.clientY - this.sy; this.sx = null;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { this.swiped = true; this.flipped.update(v => !v); }
@@ -78,6 +86,7 @@ export class TrainingDetailComponent {
   pressing = signal<number | null>(null); private pt?: ReturnType<typeof setTimeout>; private px = 0; private py = 0;
   pressStart(i: number, ev: PointerEvent) {
     if ((ev.target as HTMLElement).closest('a,button')) return;
+    if (!ev.isPrimary) { this.pressEnd(); return; }   // zweiter Finger (Zoom) bricht den Langdruck ab
     this.pressEnd(); this.px = ev.clientX; this.py = ev.clientY; this.pressing.set(i);
     this.pt = setTimeout(() => this.pressDone(i), 2000);
   }

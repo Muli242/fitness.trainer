@@ -10,10 +10,8 @@ import { DragListDirective, DragReorder } from '../shared/drag-list.directive';
 const OPEN_KEY = 'ft_folders_open';
 
 @Component({
-  selector: 'app-training-list', standalone: true, imports: [RouterLink, NgTemplateOutlet, KebabComponent, DragListDirective],
+  selector: 'app-training-list', standalone: true, host: { '(document:keydown.escape)': 'fabOpen.set(false)' }, imports: [RouterLink, NgTemplateOutlet, KebabComponent, DragListDirective],
   template: `
-    <div class="span-all list-tools"><button class="btn secondary" type="button" (click)="newFolder()">📁 Neuer Ordner</button></div>
-
     @if (ts.folders().length) {
       <div class="span-all folders" appDragList (reorder)="onFolders($event)">
         @for (f of ts.folders(); track f.id) {
@@ -68,11 +66,18 @@ const OPEN_KEY = 'ft_folders_open';
         </div>
       </div>
     }
-    <a class="fab" routerLink="/trainings/new" aria-label="Neues Training" title="Neues Training">+</a>`,
+    @if (fabOpen()) {
+      <div class="fab-backdrop" (click)="fabOpen.set(false)"></div>
+      <div class="fab-actions" role="menu">
+        <button class="fab-act" type="button" role="menuitem" (click)="fabOpen.set(false); newFolder()"><span class="fab-lbl">Neuer Ordner</span><span class="fab-mini">📁</span></button>
+        <a class="fab-act" role="menuitem" routerLink="/trainings/new"><span class="fab-lbl">Neues Training</span><span class="fab-mini">🏋️</span></a>
+      </div>
+    }
+    <button class="fab" type="button" (click)="fabOpen.set(!fabOpen())" [class.open]="fabOpen()" [attr.aria-expanded]="fabOpen()" aria-haspopup="menu" aria-label="Neu anlegen" title="Neu anlegen">+</button>`,
 })
 export class TrainingListComponent {
   ts = inject(TrainingService); private ps = inject(WorkoutService); private router = inject(Router); fmt = formatHms;
-  moving = signal<Training | null>(null);
+  moving = signal<Training | null>(null); fabOpen = signal(false);
   private openSet = signal<Set<string>>(this.readOpen());
   rootTrainings = computed(() => this.ts.trainings().filter(t => !t.folderId || !this.ts.folder(t.folderId)));
   inFolder = (id: string) => this.ts.trainings().filter(t => t.folderId === id);

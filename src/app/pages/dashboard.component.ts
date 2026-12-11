@@ -44,7 +44,8 @@ export class DashboardComponent {
     if (!l) return undefined;
     if (l.kind === 'training') {
       const t = this.ts.get(l.id);
-      return t && { kind: 'training', name: t.name, image: t.image, play: ['/trainings', t.id, 'play'],
+      // einzelnes Workout aus dem Training gestartet → Training öffnen (dort das nächste Workout wählen), sonst gleich Timer des ganzen Trainings
+      return t && { kind: 'training', name: t.name, image: t.image, play: l.single ? ['/trainings', t.id] : ['/trainings', t.id, 'play'],
         seconds: t.workoutIds.reduce((s, id) => s + workoutSeconds(this.ps.get(id)), 0) };
     }
     const p = this.ps.get(l.id);

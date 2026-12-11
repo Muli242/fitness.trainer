@@ -1,5 +1,20 @@
-export function downloadJson(filename: string, data: unknown) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+import { Capacitor } from '@capacitor/core';
+import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
+
+/** Datei bereitstellen: im Browser als Download, in der APK über das Teilen-Menü (Speichern in Dateien/Drive, Senden …) */
+export async function downloadJson(filename: string, data: unknown) {
+  const text = JSON.stringify(data, null, 2);
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const f = await Filesystem.writeFile({ path: filename, data: text, directory: Directory.Cache, encoding: Encoding.UTF8 });
+      await Share.share({ title: filename, url: f.uri, dialogTitle: 'Export speichern oder senden' });
+    } catch (e) {
+      if (!/cancel/i.test(String(e))) alert('Export fehlgeschlagen: ' + (e as Error).message);   // Abbrechen im Teilen-Menü ist kein Fehler
+    }
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);

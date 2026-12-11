@@ -22,3 +22,12 @@ Regeln: keine festen Farben in Komponenten, Textfarben mit mindestens 4,5 : 1 Ko
 ## Signaltöne
 
 Settings → Signaltöne: eigener Ton je Ereignis (Übungsbeginn, Halbzeit, Runde beendet, Pause beginnt, Workout beendet, Countdown zum Übungs- bzw. Pausenende mit 0–5 Sekunden, Training beendet). Alle Töne werden per WebAudio erzeugt (`core/sound.service.ts`). Die Einstellungen lassen sich über „Daten“ mit exportieren und importieren.
+
+## Android-APK (Capacitor)
+
+Dieselbe App läuft zusätzlich als APK (Capacitor-Hülle, `capacitor.config.ts`, App-ID `de.muli242.fitnesstrainer`).
+- **Auf GitHub:** Actions → „Android APK bauen“ → Run workflow. Die APK liegt danach als Artefakt `fitness-trainer-apk` am Lauf.
+- **Lokal:** `npm install`, `npm run build`, `npx cap add android`, `python scripts/prepare-android.py`, `npx cap sync android`, dann in Android Studio öffnen oder `cd android && gradlew assembleDebug`.
+- `android/` wird bei jedem Build neu erzeugt (nicht eingecheckt). Anpassungen gehören in `scripts/prepare-android.py` (Pinch-Zoom der WebView, Berechtigungen Vibration/Wach bleiben, Versionsnummer aus `app-info.ts`, feste Debug-Signatur `scripts/debug.keystore`, Startbild, Icons).
+- Die APK hat eigenen Speicher: Daten aus der PWA über *Daten → Exportieren* sichern und in der APK *Importieren*. Export in der APK öffnet das Teilen-Menü (in „Dateien“/Drive speichern).
+- In der APK ist der Service Worker aus; Updates kommen durch eine neue APK (Versionsnummer in `src/app/core/app-info.ts` hochzählen).

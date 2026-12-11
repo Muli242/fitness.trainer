@@ -6,3 +6,4 @@ out-tsc/
 *.log
 .idea/
 .vscode/
+/android/

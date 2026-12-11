@@ -205,7 +205,10 @@ export class PlayerComponent implements OnDestroy {
     const p = this.workout();
     if (this.recorded || !p) return;
     this.recorded = true;
-    this.last.set(this.route.snapshot.routeConfig?.path?.startsWith('trainings') ? 'training' : 'workout', p.id);
+    // Ganzes Training → Training; einzelnes Workout aus einem Training → ebenfalls das Training (Workout nur, wenn es aus der Workout-Ansicht kam)
+    if (this.isTraining) this.last.set('training', p.id);
+    else if (this.ctx && this.ts.get(this.ctx)) this.last.set('training', this.ctx, true);
+    else this.last.set('workout', p.id);
   }
   private start() {
     this.record(); this.started = true;

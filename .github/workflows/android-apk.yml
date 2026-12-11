@@ -1,0 +1,39 @@
+# Baut die Android-APK (Capacitor) und legt sie als Download-Artefakt ab.
+# Start: GitHub → Actions → „Android APK bauen“ → Run workflow (oder per Tag v*).
+# Die APK findest du danach unten auf der Lauf-Seite unter „Artifacts“ (fitness-trainer-apk).
+name: Android APK bauen
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Abhängigkeiten installieren
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Web-App bauen
+        run: npx ng build --configuration production
+      - name: Android-Projekt erzeugen und anpassen
+        run: |
+          pip install pillow
+          npx cap add android
+          python3 scripts/prepare-android.py
+          npx cap sync android
+      - name: APK bauen
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fitness-trainer-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

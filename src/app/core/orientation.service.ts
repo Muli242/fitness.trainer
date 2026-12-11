@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { ScreenOrientation } from '@capacitor/screen-orientation';
 
 export type OrientationMode = 'auto' | 'portrait' | 'landscape';
 export const ORIENTATIONS: { id: OrientationMode; name: string }[] = [
@@ -26,12 +27,12 @@ export class OrientationService {
   private read(): OrientationMode {
     try { const v = localStorage.getItem(KEY); return v === 'portrait' || v === 'landscape' ? v : 'auto'; } catch { return 'auto'; }
   }
+  /** In der APK über das native Capacitor-Plugin, im Browser über die Screen-Orientation-API */
   private async apply() {
-    const o = screen.orientation as any;
-    if (!o?.lock) { this.status.set(this.mode() === 'auto' ? 'ok' : 'unsupported'); return; }
+    const m = this.mode();
     try {
-      if (this.mode() === 'auto') o.unlock?.(); else await o.lock(this.mode());
+      if (m === 'auto') await ScreenOrientation.unlock(); else await ScreenOrientation.lock({ orientation: m });
       this.status.set('ok');
-    } catch { this.status.set('blocked'); }   // z. B. im normalen Browser-Tab: Sperre nur als installierte App möglich
+    } catch { this.status.set(m === 'auto' ? 'ok' : 'blocked'); }   // im normalen Browser-Tab meist nicht erlaubt
   }
 }

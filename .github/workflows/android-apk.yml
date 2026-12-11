@@ -21,7 +21,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Abhängigkeiten installieren
-        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+        run: npm install --no-audit --no-fund   # kein "npm ci": die package-lock.json passt sonst nicht zu neuen Abhängigkeiten
       - name: Web-App bauen
         run: npx ng build --configuration production
       - name: Android-Projekt erzeugen und anpassen

@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { SettingsService } from '../core/settings.service';
 import { ThemeService } from '../core/theme.service';
 import { StorageService } from '../core/storage.service';
+import { ORIENTATIONS, OrientationService } from '../core/orientation.service';
 import { SOUNDS, SOUND_EVENTS, SoundService } from '../core/sound.service';
 
 @Component({
@@ -35,6 +36,14 @@ import { SOUNDS, SOUND_EVENTS, SoundService } from '../core/sound.service';
       }
       <label class="row check-row"><input type="checkbox" [checked]="snd.vibration()" (change)="snd.setVibration($any($event.target).checked)"> Zusätzlich vibrieren</label>
 
+      <h3>Ausrichtung</h3>
+      <select class="search-bar" aria-label="Bildschirmausrichtung" (change)="ori.set($any($event.target).value)">
+        @for (o of orients; track o.id) { <option [value]="o.id" [selected]="ori.mode() === o.id">{{ o.name }}</option> }
+      </select>
+      @if (ori.status() === 'blocked') { <p class="muted">Die Sperre klappt nur in der installierten App (Startbildschirm-Symbol), nicht im Browser-Tab.</p> }
+      @else if (ori.status() === 'unsupported') { <p class="muted">Dieses Gerät oder dieser Browser unterstützt keine feste Ausrichtung.</p> }
+      @else { <p class="muted">Die App dreht sich dann beim Kippen des Geräts nicht mehr. Gilt nur für dieses Gerät.</p> }
+
       <h3>Design</h3>
       <div class="themes" role="radiogroup" aria-label="Design">
         @for (t of theme.themes; track t.id) {
@@ -51,6 +60,6 @@ import { SOUNDS, SOUND_EVENTS, SoundService } from '../core/sound.service';
     </section>`,
 })
 export class SettingsComponent {
-  settings = inject(SettingsService); theme = inject(ThemeService); storage = inject(StorageService); snd = inject(SoundService); sounds = SOUNDS; events = SOUND_EVENTS; cdSecs = [1, 2, 3, 4, 5];
+  settings = inject(SettingsService); theme = inject(ThemeService); storage = inject(StorageService); snd = inject(SoundService); ori = inject(OrientationService); orients = ORIENTATIONS; sounds = SOUNDS; events = SOUND_EVENTS; cdSecs = [1, 2, 3, 4, 5];
   secs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 }

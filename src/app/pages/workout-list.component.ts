@@ -3,9 +3,10 @@ import { Router, RouterLink } from '@angular/router';
 import { WorkoutService } from '../core/workout.service';
 import { WORKOUT_TYPES, formatDuration, workoutCounts, workoutSeconds, Workout } from '../core/models';
 import { KebabComponent, KebabItem, fromKebab } from '../shared/kebab.component';
+import { DragListDirective, DragReorder } from '../shared/drag-list.directive';
 
 @Component({
-  selector: 'app-workout-list', standalone: true, imports: [RouterLink, KebabComponent],
+  selector: 'app-workout-list', standalone: true, imports: [RouterLink, KebabComponent, DragListDirective],
   template: `
     <div class="filters span-all">
       <select class="search-bar" aria-label="Typ filtern" (change)="type.set($any($event.target).value)">
@@ -13,9 +14,10 @@ import { KebabComponent, KebabItem, fromKebab } from '../shared/kebab.component'
         @for (t of types; track t) { <option [value]="t" [selected]="type() === t">{{ t }}</option> }
       </select>
     </div>
+    <div class="tgrid span-all" appDragList (reorder)="onReorder($event)">
     @for (p of list(); track p.id) {
-      <article class="card clickable" tabindex="0" (click)="open(p, $event)" (keydown.enter)="open(p, $event)">
-        <h2><span class="ttl">{{ p.name }}</span><app-kebab [items]="menu(p)" /></h2>
+      <article class="card clickable" data-drag tabindex="0" (click)="open(p, $event)" (keydown.enter)="open(p, $event)">
+        <h2><span class="drag-handle" aria-label="Verschieben (ziehen)" title="Ziehen zum Sortieren">⠿</span><span class="ttl">{{ p.name }}</span><app-kebab [items]="menu(p)" /></h2>
         @if (p.description) { <p class="muted sub-text">{{ p.description }}</p> }
         <div class="stats">
           <div class="stat-box"><span class="stat-label">Dauer</span><span class="stat-value">{{ fmt(total(p)) }}</span></div>
@@ -27,7 +29,9 @@ import { KebabComponent, KebabItem, fromKebab } from '../shared/kebab.component'
           <div class="stat-box"><span class="stat-label">Runden</span><span class="stat-value">{{ counts(p).rounds }}</span></div> }
         </div>
       </article>
-    } @empty {
+    }
+    </div>
+    @if (!list().length) {
       <div class="card center span-all"><h2>Bereit</h2><p class="muted sub-text">Noch keine Workouts vorhanden.</p></div>
     }
     <a class="fab" routerLink="/workouts/new" aria-label="Neues Workout" title="Neues Workout">+</a>`,
@@ -36,7 +40,8 @@ export class WorkoutListComponent {
   ps = inject(WorkoutService); types = WORKOUT_TYPES; type = signal('');
   list = computed(() => this.ps.workouts().filter(w => !this.type() || (w.type ?? 'none') === this.type())); private router = inject(Router); fmt = formatDuration;
   total = workoutSeconds; counts = workoutCounts;
-  open(p: Workout, e: Event) { if (!fromKebab(e)) this.router.navigate(['/workouts', p.id]); }
+  onReorder(r: DragReorder) { const l = this.list(); if (l[r.from] && l[r.to]) this.ps.moveTo(l[r.from].id, l[r.to].id); }
+  open(p: Workout, e: Event) { if (!fromKebab(e) && !(e.target as HTMLElement).closest('.drag-handle')) this.router.navigate(['/workouts', p.id]); }
   menu(p: Workout): KebabItem[] {
     const l = this.list(), i = l.findIndex(x => x.id === p.id);
     return [

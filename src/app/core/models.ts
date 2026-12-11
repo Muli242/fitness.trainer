@@ -18,6 +18,7 @@ export interface Exercise {
 }
 export interface WorkoutItem {
   exerciseId?: string; pause?: boolean; durationSeconds: number;
+  half?: boolean;         // Halbzeitton dieser Übung (nur false wird gespeichert; Standard = an, sofern global an)
   // nur zur Laufzeit (nicht gespeichert):
   workoutIndex?: number;   // Position des Workouts im Training
   colorIndex?: number;  // Farbe der Übung (gleich in allen Runden)
@@ -48,7 +49,9 @@ export const formatMmSs = (sec: number) => `${p2(Math.floor(sec / 60))}:${p2(sec
 export const formatHms = (sec: number) => `${p2(Math.floor(sec / 3600))}:${p2(Math.floor(sec % 3600 / 60))}:${p2(sec % 60)}`;
 export const formatDuration = formatMmSs;
 
-export interface Training { id: string; name: string; description: string; image?: string; workoutIds: string[]; showStartAll?: boolean; }
+export interface Training { id: string; name: string; description: string; image?: string; workoutIds: string[]; showStartAll?: boolean; folderId?: string; }
+/** Ordner in der Trainingsliste (eine Ebene) */
+export interface Folder { id: string; name: string; }
 export const isGroup = (e: WorkoutEntry): e is WorkoutGroup => 'items' in e;
 export const clampRounds = (n: unknown) => Math.min(20, Math.max(1, Math.round(Number(n)) || 1));
 export const colorOf = (i: WorkoutItem) => i.pause ? PAUSE_COLOR : PALETTE[(i.colorIndex ?? 0) % PALETTE.length];

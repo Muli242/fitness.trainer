@@ -218,7 +218,7 @@ export class PlayerComponent implements OnDestroy {
     this.ms.set(ms);
     const c = this.current(), left = Math.ceil(ms / 1000);
     if (c && ms > 0) {
-      if (this.halfIdx !== this.idx() && !c.pause && c.durationSeconds >= 6 && this.frac() >= 0.5) { this.halfIdx = this.idx(); this.snd.playEvent('half'); }
+      if (this.halfIdx !== this.idx() && !c.pause && c.half !== false && c.durationSeconds >= 6 && this.frac() >= 0.5) { this.halfIdx = this.idx(); this.snd.playEvent('half'); }
       const n = c.pause ? this.snd.cfg().pauseCdSec : this.snd.cfg().exCdSec, key = `${this.idx()}:${left}`;
       if (n > 0 && left <= n && left < c.durationSeconds && this.cdKey !== key) { this.cdKey = key; this.snd.playEvent(c.pause ? 'pauseCd' : 'exCd'); }
     }

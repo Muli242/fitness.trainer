@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { WorkoutEntry, WorkoutItem, Workout, clampRounds, isWorkoutType } from './models';
 import { ImportResult } from './file-io';
+import { moveItem } from '../shared/drag-list.directive';
 
 const KEY = 'ft_workouts';
 const LEGACY_KEY = 'ft_plans';   // bis zur Umbenennung Trainingsplan → Workout; bleibt als Sicherung erhalten
@@ -19,6 +20,11 @@ export class WorkoutService {
     const l = [...this.workouts()], i = l.findIndex(x => x.id === a), j = l.findIndex(x => x.id === b);
     if (i < 0 || j < 0) return;
     [l[i], l[j]] = [l[j], l[i]]; this.persist(l);
+  }
+  /** Workout `fromId` an die Position von `toId` setzen (Drag & Drop) */
+  moveTo(fromId: string, toId: string) {
+    const l = this.workouts(), a = l.findIndex(x => x.id === fromId), b = l.findIndex(x => x.id === toId);
+    if (a >= 0 && b >= 0) this.persist(moveItem(l, a, b));
   }
   remove(id: string) { this.persist(this.workouts().filter(p => p.id !== id)); }
   newId() { return crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2); }
@@ -44,7 +50,7 @@ export class WorkoutService {
       const d = Number(i?.durationSeconds);
       if (!isFinite(d) || d < 0) return [];
       if (i.pause === true) return [{ pause: true, durationSeconds: Math.round(d) }];
-      return typeof i.exerciseId === 'string' ? [{ exerciseId: i.exerciseId, durationSeconds: Math.round(d) }] : [];
+      return typeof i.exerciseId === 'string' ? [{ exerciseId: i.exerciseId, durationSeconds: Math.round(d), ...(i.half === false ? { half: false } : {}) }] : [];
     };
     const items = p.items.flatMap((e: any): WorkoutEntry[] => {
       if (e && Array.isArray(e.items)) {

@@ -289,3 +289,28 @@ app-player>.center{flex:none}
 
 .sound-label{font-size:.85rem;color:var(--text-muted);margin:.4rem 0 .2rem}
 .sound-row select.sec{flex:none;width:5.5rem}
+
+/* Drag & Drop (Ziehgriff ⠿) */
+.drag-handle{flex:none;display:inline-grid;place-items:center;width:28px;height:36px;margin-left:-6px;color:var(--text-muted);font-size:1.25rem;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:8px}
+.drag-handle:hover{color:var(--primary-color);background:var(--hover-bg)}
+.dragging{position:relative;z-index:40;opacity:.95;box-shadow:0 14px 34px rgba(0,0,0,.45);cursor:grabbing;transition:none!important;animation:none!important}
+.dragging .drag-handle{cursor:grabbing}
+.drop-target{outline:2px dashed var(--accent-color);outline-offset:-2px;border-radius:14px}
+.drag-active{user-select:none;-webkit-user-select:none}
+.tgrid,.folder-body{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));column-gap:1rem;align-items:start}
+.group.dragging,.item.dragging{background:var(--modal-bg,#1e293b);border-radius:12px}
+.item.half-off{opacity:.9}
+.icon.half{font-size:.95rem;font-weight:700;width:36px}.icon.half.off{opacity:.45;text-decoration:line-through}
+
+/* Trainings-Ordner */
+.list-tools{display:flex;justify-content:flex-end;margin-bottom:.75rem}
+.folder{border:1px solid var(--card-border);border-radius:16px;margin-bottom:1rem;padding:.25rem .75rem .5rem;background:var(--inset-bg)}
+.folder-head{display:flex;align-items:center;gap:8px;padding:.35rem 0;cursor:pointer;font-weight:700;font-size:1.15rem}
+.folder-head .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-ico{font-size:1.3rem}
+.folder-body{margin-top:.5rem}.folder-empty{padding:.25rem .25rem .5rem}
+
+/* Auswahl-Dialog */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:1rem}
+.dialog{width:min(420px,100%);max-height:85dvh;overflow:auto;background:var(--modal-bg,#1e293b);border:1px solid var(--card-border);border-radius:20px;padding:1.25rem;display:flex;flex-direction:column;gap:.15rem;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.dialog h3{margin:0 0 .5rem}.dialog .kebab-item{width:100%;font-size:1rem}.dialog .kebab-item.cur{background:var(--hover-bg);font-weight:700}

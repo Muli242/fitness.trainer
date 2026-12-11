@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { StorageService } from './core/storage.service';
 import { ThemeService } from './core/theme.service';
+import { OrientationService } from './core/orientation.service';
 
 @Component({
   selector: 'app-root', standalone: true, imports: [RouterOutlet, RouterLink, RouterLinkActive],
@@ -30,5 +31,6 @@ import { ThemeService } from './core/theme.service';
 export class AppComponent {
   open = signal(false);
   private storage = inject(StorageService);   // fordert beim Start dauerhaften Speicher an
+  private orientation = inject(OrientationService);   // setzt die gespeicherte feste Ausrichtung beim Start
   private theme = inject(ThemeService);       // setzt Design und Statusleistenfarbe beim Start
 }

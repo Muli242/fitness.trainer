@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { SettingsService } from '../core/settings.service';
 import { ThemeService } from '../core/theme.service';
-import { StorageService } from '../core/storage.service';
 import { ORIENTATIONS, OrientationService } from '../core/orientation.service';
 import { SOUNDS, SOUND_EVENTS, SoundService } from '../core/sound.service';
 
@@ -53,13 +52,9 @@ import { SOUNDS, SOUND_EVENTS, SoundService } from '../core/sound.service';
           </button>
         }
       </div>
-
-      <h3>Speicher</h3>
-      <p class="muted">Dauerhafter Speicher: {{ storage.persisted() }}
-        @if (storage.persisted() === 'nein') { · <button class="linkbtn" (click)="storage.request()">erneut anfragen</button> }</p>
     </section>`,
 })
 export class SettingsComponent {
-  settings = inject(SettingsService); theme = inject(ThemeService); storage = inject(StorageService); snd = inject(SoundService); ori = inject(OrientationService); orients = ORIENTATIONS; sounds = SOUNDS; events = SOUND_EVENTS; cdSecs = [1, 2, 3, 4, 5];
+  settings = inject(SettingsService); theme = inject(ThemeService); snd = inject(SoundService); ori = inject(OrientationService); orients = ORIENTATIONS; sounds = SOUNDS; events = SOUND_EVENTS; cdSecs = [1, 2, 3, 4, 5];
   secs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 }

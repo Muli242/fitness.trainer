@@ -39,7 +39,7 @@ import { UpdateService } from './core/update.service';
 export class AppComponent {
   open = signal(false);
   upd = inject(UpdateService);
-  private storage = inject(StorageService);   // fordert beim Start dauerhaften Speicher an
+  private storage = inject(StorageService);   // fordert beim Start still dauerhaften Speicher an (nützt nur der PWA im Browser)
   private orientation = inject(OrientationService);   // setzt die gespeicherte feste Ausrichtung beim Start
   private theme = inject(ThemeService);       // setzt Design und Statusleistenfarbe beim Start
 }

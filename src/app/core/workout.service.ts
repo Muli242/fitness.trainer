@@ -1,15 +1,28 @@
 import { Injectable, signal } from '@angular/core';
-import { WorkoutEntry, WorkoutItem, Workout, clampRounds, isWorkoutType } from './models';
+import { WorkoutEntry, WorkoutItem, Workout, clampRounds } from './models';
+import { FolderStore } from './folder-store';
 import { ImportResult } from './file-io';
 import { moveItem } from '../shared/drag-list.directive';
 
-const KEY = 'ft_workouts';
+const KEY = 'ft_workouts', FKEY = 'ft_workout_folders';
 const LEGACY_KEY = 'ft_plans';   // bis zur Umbenennung Trainingsplan → Workout; bleibt als Sicherung erhalten
 @Injectable({ providedIn: 'root' })
 export class WorkoutService {
   readonly workouts = signal<Workout[]>(this.read());
   private read(): Workout[] { try { return JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY) ?? '[]'); } catch { return []; } }
   private persist(list: Workout[]) { this.workouts.set(list); localStorage.setItem(KEY, JSON.stringify(list)); }
+  private fs = new FolderStore(FKEY);
+  readonly folders = this.fs.folders;
+  folder(id?: string) { return this.fs.folder(id); }
+  addFolder(name: string) { return this.fs.add(name); }
+  renameFolder(id: string, name: string) { this.fs.rename(id, name); }
+  /** Ordner löschen; seine Workouts landen wieder auf oberster Ebene */
+  removeFolder(id: string) { this.fs.remove(id); this.persist(this.workouts().map(w => w.folderId === id ? (({ folderId, ...r }) => r)(w) : w)); }
+  reorderFolders(from: number, to: number) { this.fs.reorder(from, to); }
+  /** Workout in einen Ordner (oder auf oberste Ebene = undefined) verschieben */
+  setFolder(id: string, folderId?: string) {
+    this.persist(this.workouts().map(w => w.id !== id ? w : folderId ? { ...w, folderId } : (({ folderId: _f, ...r }) => r)(w)));
+  }
   get(id: string) { return this.workouts().find(p => p.id === id); }
   save(p: Workout) {
     const list = this.workouts();
@@ -29,9 +42,10 @@ export class WorkoutService {
   remove(id: string) { this.persist(this.workouts().filter(p => p.id !== id)); }
   newId() { return crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2); }
 
-  exportData() { return { app: 'fitness-trainer', version: 1, workouts: this.workouts() }; }
+  exportData() { return { app: 'fitness-trainer', version: 2, workoutFolders: this.folders(), workouts: this.workouts() }; }
   /** Importiert Workouts; gleiche id = bestehendes Workout wird überschrieben */
   importData(raw: any): ImportResult {
+    this.fs.merge(raw?.workoutFolders);
     const list = Array.isArray(raw) ? raw : (raw?.workouts ?? raw?.plans);   // plans = alte Exportdateien
     if (!Array.isArray(list)) throw new Error('Keine Workouts in der Datei gefunden.');
     const res: ImportResult = { added: 0, updated: 0, skipped: 0 };
@@ -41,6 +55,8 @@ export class WorkoutService {
       if (!p) { res.skipped++; continue; }
       if (all.some(x => x.id === p.id)) { all = all.map(x => x.id === p.id ? p : x); res.updated++; } else { all.push(p); res.added++; }
     }
+    const known = new Set(this.folders().map(f => f.id));   // Verweis auf unbekannten Ordner → oberste Ebene
+    all = all.map(w => w.folderId && !known.has(w.folderId) ? (({ folderId, ...r }) => r)(w) : w);
     this.persist(all);
     return res;
   }
@@ -62,6 +78,6 @@ export class WorkoutService {
     if (!items.length) return null;
     return { id: typeof p.id === 'string' && p.id ? p.id : this.newId(), name: p.name.trim(),
       description: typeof p.description === 'string' ? p.description : '', items, rounds: clampRounds(p.rounds),
-      ...(isWorkoutType(p.type) && p.type !== 'none' ? { type: p.type } : {}) };
+      ...(typeof p.folderId === 'string' && p.folderId ? { folderId: p.folderId } : {}) };
   }
 }

@@ -310,9 +310,9 @@ app-player>.center{flex:none}
 .folder-body{margin-top:.5rem}.folder-empty{padding:.25rem .25rem .5rem}
 
 /* Auswahl-Dialog */
-.overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:1rem}
-.dialog{width:min(420px,100%);max-height:85dvh;overflow:auto;background:var(--modal-bg,#1e293b);border:1px solid var(--card-border);border-radius:20px;padding:1.25rem;display:flex;flex-direction:column;gap:.15rem;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-.dialog h3{margin:0 0 .5rem}.dialog .kebab-item{width:100%;font-size:1rem}.dialog .kebab-item.cur{background:var(--hover-bg);font-weight:700}
+.fl-overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:1rem}   /* Ordner-Dialog (nicht .overlay: das gehört dem Player-Popup) */
+.fl-dialog{width:min(420px,100%);max-height:85dvh;overflow:auto;background:var(--modal-bg,#1e293b);border:1px solid var(--card-border);border-radius:20px;padding:1.25rem;display:flex;flex-direction:column;gap:.15rem;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.fl-dialog h3{margin:0 0 .5rem}.fl-dialog .kebab-item{width:100%;font-size:1rem}.fl-dialog .kebab-item.cur{background:var(--hover-bg);font-weight:700}
 
 /* Floating Menu (FAB mit mehreren Aktionen) */
 button.fab{border:none;cursor:pointer;font-family:inherit}

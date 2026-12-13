@@ -2,7 +2,6 @@
   {
     "id": "scorpion",
     "name": "Scorpion Stretch",
-    "type": "Mobilisierung",
     "alt": "Skorpion, Skorpion-Dehnung",
     "target": "Brust, Hüftbeuger, Wirbelsäule",
     "purpose": "Hervorragende Mobilisations- und Dehnübung für die Wirbelsäule, den unteren Rücken, die Hüftbeuger sowie die Brustmuskulatur.",
@@ -17,7 +16,6 @@
   {
     "id": "halo",
     "name": "Kettlebell Halo",
-    "type": "Mobilisierung",
     "alt": "Halo, Kopfkreisen mit Gewicht",
     "target": "Schultern, Rumpfstabilisation",
     "purpose": "Mobilisierung und Stärkung der Schultergelenke sowie Aktivierung und Stabilisierung des Rumpfes.",
@@ -32,7 +30,6 @@
   {
     "id": "squat",
     "name": "Deep Squat",
-    "type": "Mobilisierung",
     "alt": "Tiefe Hocke, Malasana, Asian Squat",
     "target": "Sprunggelenke, Waden, Hüfte",
     "purpose": "Dehnt Waden, Achillessehnen, Oberschenkelinnenseiten sowie die Hüfte.",
@@ -47,7 +44,6 @@
   {
     "id": "pflug",
     "name": "Der Pflug",
-    "type": "Mobilisierung",
     "alt": "Halasana, Nackendehnung",
     "target": "Nacken, Rücken, Beinrückseite",
     "purpose": "Intensive Dehnung für die gesamte Körperrückseite.",
@@ -63,7 +59,6 @@
   {
     "id": "high_knees",
     "name": "High Knees",
-    "type": "Ausdauer",
     "alt": "Kniehebelauf auf der Stelle",
     "target": "Herz-Kreislauf, Hüftbeuger, Beine",
     "purpose": "Bringt den Puls zügig in die Höhe und aktiviert die Core-Muskulatur.",
@@ -77,7 +72,6 @@
   {
     "id": "skaters",
     "name": "Skaters",
-    "type": "Ausdauer",
     "alt": "Side-to-Side Jumps",
     "target": "Seitliche Stabilität, Po, Balance",
     "purpose": "Trainiert die seitliche Abdruckkraft und stärkt das Gesäß.",
@@ -91,7 +85,6 @@
   {
     "id": "climbers",
     "name": "Mountain Climbers",
-    "type": "Ausdauer",
     "alt": "Bergsteiger",
     "target": "Ganzkörper-Cardio, Rumpf, Schultern",
     "purpose": "Effektive Kombination aus Ausdauer und Rumpfstabilisierung.",
@@ -105,7 +98,6 @@
   {
     "id": "boxing",
     "name": "Jumping Jacks / Boxing",
-    "type": "Ausdauer",
     "alt": "Schattenboxen oder Hampelmann",
     "target": "Ganzkörper-Ausdauer, Rhythmus",
     "purpose": "Hält die Herzfrequenz hoch und verbessert die Schulterausdauer.",
@@ -119,7 +111,6 @@
   {
     "id": "air_squats",
     "name": "Air Squats",
-    "type": "Kraft",
     "alt": "Tiefe Kniebeugen",
     "target": "Oberschenkel, Gesäß, Beine",
     "purpose": "Stärkt die Beinstrecker und stabilisiert Knie- und Hüftgelenke.",
@@ -134,7 +125,6 @@
   {
     "id": "push_ups",
     "name": "Push-Ups",
-    "type": "Kraft",
     "alt": "Liegestütze",
     "target": "Brust, Schultern, Trizeps, Rumpf",
     "purpose": "Oberkörper-Druckkraft und Kernstabilität.",
@@ -148,7 +138,6 @@
   {
     "id": "glute_bridge",
     "name": "Glute Bridge",
-    "type": "Kraft",
     "alt": "Beckenheben",
     "target": "Gesäß, Hintere Oberschenkel, Rücken",
     "purpose": "Isoliert den Gesäßmuskel und stärkt die Körperrückseite.",
@@ -162,7 +151,6 @@
   {
     "id": "shoulder_taps",
     "name": "Plank Shoulder Taps",
-    "type": "Kraft",
     "alt": "Schulter-Taps im Liegestütz",
     "target": "Tiefe Bauchmuskeln, Schultern",
     "purpose": "Stärkt die Kernstabilität und verhindert Beckenrotationen.",
@@ -176,7 +164,6 @@
   {
     "id": "balance_reaches",
     "name": "Single-Leg Balance",
-    "type": "Koordination",
     "alt": "Einbeinstand mit Reichweiten",
     "target": "Sprunggelenk, Hüftstabilität, Balance",
     "purpose": "Schult das Gleichgewicht und stärkt die feine Tiefenmuskulatur im Fuß- und Sprunggelenk.",
@@ -191,7 +178,6 @@
   {
     "id": "crossover",
     "name": "Crossover Steps / Carioca",
-    "type": "Koordination",
     "alt": "Überkreuzlauf, Hüftrotation",
     "target": "Hüftbeweglichkeit, Gehirnhälften-Verknüpfung",
     "purpose": "Fördert die Koordination durch Überkreuzen der Körpermitte und öffnet die Hüfte.",
@@ -205,7 +191,6 @@
   {
     "id": "dead_bug",
     "name": "Dead Bug",
-    "type": "Koordination",
     "alt": "Gegengleiches Absenken in Rückenlage",
     "target": "Rumpfkoordination, Neuromuskuläre Ansteuerung",
     "purpose": "Schult die koordinierte Ansteuerung von Rumpf, Arm- und Beinbewegungen.",
@@ -220,7 +205,6 @@
   {
     "id": "line_jumps",
     "name": "Rhythm Line Jumps",
-    "type": "Koordination",
     "alt": "Linien-Sprünge, Rhythmus-Federung",
     "target": "Reaktionsschnelligkeit, Fußarbeit",
     "purpose": "Schult die flinke Fußarbeit, die Sprunggelenks-Steifigkeit und das Rhythmusgefühl.",

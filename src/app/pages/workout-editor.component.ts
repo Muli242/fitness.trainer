@@ -5,7 +5,7 @@ import { ExerciseService } from '../core/exercise.service';
 import { WorkoutService } from '../core/workout.service';
 import { SoundService } from '../core/sound.service';
 import { DragListDirective, DragReorder, moveItem } from '../shared/drag-list.directive';
-import { Exercise, WorkoutEntry, WorkoutGroup, WorkoutItem, clampRounds, colorEntries, colorOf, expandEntries, formatDuration, isGroup, WORKOUT_TYPES, WorkoutType } from '../core/models';
+import { Exercise, WorkoutEntry, WorkoutGroup, WorkoutItem, clampRounds, colorEntries, colorOf, expandEntries, formatDuration, isGroup } from '../core/models';
 
 @Component({
   selector: 'app-workout-editor', standalone: true, imports: [FormsModule, DragListDirective],
@@ -13,7 +13,12 @@ import { Exercise, WorkoutEntry, WorkoutGroup, WorkoutItem, clampRounds, colorEn
     <section class="card pe-head">
       <h2>{{ id() ? 'Workout bearbeiten' : 'Neuer Workout' }}</h2>
       <label>Name<input class="field" [(ngModel)]="name" placeholder="z. B. Morgen-Mobility"></label>
-      <label>Typ<select class="field" [(ngModel)]="type">@for (t of types; track t) { <option [value]="t">{{ t }}</option> }</select></label>
+      @if (ps.folders().length) {
+        <label>Ordner<select class="field" [ngModel]="folderId()" (ngModelChange)="folderId.set($event)">
+          <option value="">– kein Ordner –</option>
+          @for (f of ps.folders(); track f.id) { <option [value]="f.id">{{ f.name }}</option> }
+        </select></label>
+      }
       <label>Beschreibung<textarea class="field" rows="2" [(ngModel)]="description"></textarea></label>
       <label>Runden (Durchläufe der gesamten Übungsfolge)
         <input class="field" type="number" min="1" max="20" step="1" [ngModel]="rounds()" (ngModelChange)="rounds.set(clamp($event))"></label>
@@ -93,7 +98,7 @@ import { Exercise, WorkoutEntry, WorkoutGroup, WorkoutItem, clampRounds, colorEn
       }
       <input class="search-bar" type="search" placeholder="Suchen…" [ngModel]="q()" (ngModelChange)="q.set($event)">
       @for (ex of filtered(); track ex.id) {
-        <div class="item"><span class="grow"><strong>{{ ex.name }}</strong><br><small class="muted">{{ ex.type ? ex.type + ' · ' : '' }}{{ ex.target }}</small></span>
+        <div class="item"><span class="grow"><strong>{{ ex.name }}</strong><br><small class="muted">{{ ex.target }}</small></span>
           <button class="btn secondary" (click)="add(ex)">+ Hinzufügen</button></div>
       }
     </section>
@@ -104,10 +109,10 @@ import { Exercise, WorkoutEntry, WorkoutGroup, WorkoutItem, clampRounds, colorEn
     </div>`,
 })
 export class WorkoutEditorComponent {
-  es = inject(ExerciseService); private snd = inject(SoundService); private ps = inject(WorkoutService); router = inject(Router); private route = inject(ActivatedRoute);
+  es = inject(ExerciseService); private snd = inject(SoundService); ps = inject(WorkoutService); router = inject(Router); private route = inject(ActivatedRoute);
   fmt = formatDuration; clamp = clampRounds;
   id = signal<string | undefined>(undefined);
-  name = ''; description = ''; type: WorkoutType = 'none'; types = WORKOUT_TYPES;
+  name = ''; description = ''; folderId = signal('');
   entries = signal<WorkoutEntry[]>([]);
   rounds = signal(1);
   sel = signal<Set<number>>(new Set());
@@ -126,7 +131,8 @@ export class WorkoutEditorComponent {
     if (p) {
       // Duplikat: wie ein neues Workout (ohne id), wird erst beim Speichern angelegt
       if (id) this.id.set(p.id);
-      this.name = id ? p.name : `${p.name} (Kopie)`.slice(0, 80); this.description = p.description; this.type = p.type ?? 'none'; this.rounds.set(clampRounds(p.rounds ?? 1));
+      this.name = id ? p.name : `${p.name} (Kopie)`.slice(0, 80); this.description = p.description; this.folderId.set(p.folderId && this.ps.folder(p.folderId) ? p.folderId : '');   // Kopie bleibt im selben Ordner
+       this.rounds.set(clampRounds(p.rounds ?? 1));
       this.entries.set(p.items.map(e => isGroup(e) ? { ...e, id: id ? (e.id ?? this.gid()) : this.gid(), items: e.items.map(i => ({ ...i })) } : { ...e }));
     }
   }
@@ -153,7 +159,7 @@ export class WorkoutEditorComponent {
       ? l.map(e => isGroup(e) && e.id === gid ? { ...e, items: [...e.items, item] } : e)
       : [...l, item]);
   }
-  add(e: Exercise) { this.append({ exerciseId: e.id, durationSeconds: e.durationSeconds ?? 120 }); }
+  add(e: Exercise) { this.append({ exerciseId: e.id, durationSeconds: e.durationSeconds ?? 20 }); }
   addPause() { this.append({ pause: true, durationSeconds: this.es.pause().durationSeconds ?? 30 }); }
   /** Button „＋ Übung“ in einer Gruppe: Ziel setzen und zur Auswahl springen */
   addToGroup(g: WorkoutGroup) {
@@ -209,7 +215,7 @@ export class WorkoutEditorComponent {
   ungroup(i: number) { this.edit(l => l.flatMap((e, x) => x === i ? (e as WorkoutGroup).items : [e])); }
 
   save() {
-    this.ps.save({ id: this.id() ?? this.ps.newId(), name: this.name.trim(), description: this.description.trim(), items: this.entries(), rounds: this.rounds(), ...(this.type !== 'none' ? { type: this.type } : {}) });
+    this.ps.save({ id: this.id() ?? this.ps.newId(), name: this.name.trim(), description: this.description.trim(), items: this.entries(), rounds: this.rounds(), ...(this.folderId() ? { folderId: this.folderId() } : {}) });
     this.router.navigate(['/workouts']);
   }
 }

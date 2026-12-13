@@ -1,12 +1,6 @@
-/** Konstante Liste der Übungstypen */
-export const EXERCISE_TYPES = ['Kraft', 'Ausdauer', 'Schnelligkeit', 'Beweglichkeit', 'Koordination', 'Mobilisierung', 'Entspannung'] as const;
-export type ExerciseType = typeof EXERCISE_TYPES[number];
-export const isExerciseType = (v: unknown): v is ExerciseType => (EXERCISE_TYPES as readonly unknown[]).includes(v);
-
 export interface Exercise {
   id: string;
   name: string;
-  type?: ExerciseType;
   alt: string;              // Synonyme / Formen
   target: string;           // Zielbereich
   purpose: string;          // Ziel & Wirkung
@@ -37,10 +31,7 @@ export function itemColors(items: WorkoutItem[]): string[] {
   return items.map(i => i.pause ? PAUSE_COLOR : PALETTE[k++ % PALETTE.length]);
 }
 /** Typ eines Workouts (nur im Editor sichtbar, in der Liste filterbar) */
-export const WORKOUT_TYPES = ['none', 'warm up', 'cardio up', 'wod', 'circle', 'finisher', 'mini', 'mobility'] as const;
-export type WorkoutType = typeof WORKOUT_TYPES[number];
-export const isWorkoutType = (t: unknown): t is WorkoutType => (WORKOUT_TYPES as readonly unknown[]).includes(t);
-export interface Workout { id: string; name: string; description: string; items: WorkoutEntry[]; rounds?: number; type?: WorkoutType; }
+export interface Workout { id: string; name: string; description: string; items: WorkoutEntry[]; rounds?: number; folderId?: string; }
 
 const p2 = (n: number) => String(n).padStart(2, '0');
 /** mm:ss (Workout, Übung); über 99 Minuten wächst die Minutenanzahl einfach mit, z. B. 120:00 */

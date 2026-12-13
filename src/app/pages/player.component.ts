@@ -86,7 +86,7 @@ import { Exercise, PAUSE_COLOR, Workout, colorOf, expandWorkout, formatDuration,
       <div class="overlay" [class.pinned]="pu.pinned" (click)="popup.set(null)">
         <article class="card detail pop" (click)="$event.stopPropagation()">
           <h2>{{ pu.ex.name }} @if (pu.pinned) { <button class="icon" (click)="popup.set(null)">✕</button> }</h2>
-          <p class="muted"><i>{{ pu.ex.type ? pu.ex.type + ' · ' : '' }}{{ pu.ex.target }}</i></p>
+          <p class="muted"><i>{{ pu.ex.target }}</i></p>
           <h3>Ziel &amp; Wirkung</h3><p>{{ pu.ex.purpose }}</p>
           @if (pu.ex.steps.length) {
             <h3>Ausführung</h3>

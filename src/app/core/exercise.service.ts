@@ -1,11 +1,12 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { Exercise, isExerciseType } from './models';
+import { Exercise } from './models';
+import { FolderStore } from './folder-store';
 import { ImportResult } from './file-io';
 
-const KEY = 'ft_custom_exercises';
-const DEFAULT_PAUSE: Exercise = { id: 'pause', name: 'Pause', type: 'Entspannung', alt: '', target: 'Erholung', purpose: 'Entspannung, Erholung',
+const KEY = 'ft_custom_exercises', FKEY = 'ft_exercise_folders', MKEY = 'ft_exercise_folder_map';
+const DEFAULT_PAUSE: Exercise = { id: 'pause', name: 'Pause', alt: '', target: 'Erholung', purpose: 'Entspannung, Erholung',
   steps: ['Trinke einen Schluck Wasser.', 'Beruhige deinen Atem.'], durationSeconds: 30 };
 
 const str = (v: unknown) => typeof v === 'string' ? v : '';
@@ -17,7 +18,6 @@ function normalize(e: any): Exercise | null {
   return {
     id: e.id.trim(), name: e.name.trim(), alt: str(e.alt), target: str(e.target), purpose: str(e.purpose),
     steps: Array.isArray(e.steps) ? e.steps.filter((s: unknown) => typeof s === 'string') : [],
-    ...(isExerciseType(e.type) && { type: e.type }),
     ...(str(e.note) && { note: e.note }), ...(str(e.safety) && { safety: e.safety }),
     ...(pos(e.durationSeconds) && { durationSeconds: pos(e.durationSeconds) }), ...(pos(e.reps) && { reps: pos(e.reps) }),
   };
@@ -28,6 +28,26 @@ export class ExerciseService {
   private http = inject(HttpClient);
   private base = signal<Exercise[]>([]);                 // assets/exercises.json
   private custom = signal<Exercise[]>(this.readCustom()); // importierte / eigene Übungen (localStorage)
+  // Ordner: Zuordnung Übungs-id → Ordner-id getrennt von den Übungen, damit auch mitgelieferte Übungen einsortiert werden können
+  private fs = new FolderStore(FKEY);
+  readonly folders = this.fs.folders;
+  private folderMap = signal<Record<string, string>>(this.readMap());
+  folder(id?: string) { return this.fs.folder(id); }
+  folderOf(exerciseId: string): string | undefined { const f = this.folderMap()[exerciseId]; return this.fs.has(f) ? f : undefined; }
+  addFolder(name: string) { return this.fs.add(name); }
+  renameFolder(id: string, name: string) { this.fs.rename(id, name); }
+  removeFolder(id: string) { this.fs.remove(id); this.setMap(Object.fromEntries(Object.entries(this.folderMap()).filter(([, f]) => f !== id))); }
+  reorderFolders(from: number, to: number) { this.fs.reorder(from, to); }
+  /** Übung in einen Ordner (oder auf oberste Ebene = undefined) verschieben */
+  setFolder(exerciseId: string, folderId?: string) {
+    const m = { ...this.folderMap() }; folderId ? m[exerciseId] = folderId : delete m[exerciseId]; this.setMap(m);
+  }
+  private setMap(m: Record<string, string>) { this.folderMap.set(m); try { localStorage.setItem(MKEY, JSON.stringify(m)); } catch { /* ignorieren */ } }
+  private readMap(): Record<string, string> {
+    try { const o = JSON.parse(localStorage.getItem(MKEY) ?? '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; }
+  }
+  /** für den Export: Zuordnung nur für vorhandene Ordner */
+  folderMapForExport() { return Object.fromEntries(Object.entries(this.folderMap()).filter(([, f]) => this.fs.has(f))); }
   /** Basisliste, überlagert von importierten Übungen gleicher id */
   readonly exercises = computed(() => {
     const m = new Map(this.base().map(e => [e.id, e]));
@@ -47,7 +67,7 @@ export class ExerciseService {
   search(q: string): Exercise[] {
     const s = q.trim().toLowerCase();
     if (!s) return this.exercises();
-    return this.exercises().filter(e => [e.name, e.type ?? '', e.alt, e.target, e.purpose, ...e.steps].join(' ').toLowerCase().includes(s));
+    return this.exercises().filter(e => [e.name, e.alt, e.target, e.purpose, ...e.steps].join(' ').toLowerCase().includes(s));
   }
 
   /** Übung stammt aus den mitgelieferten Daten (assets/exercises.json) */
@@ -72,11 +92,21 @@ export class ExerciseService {
     this.custom.set(prev); return false;
   }
   /** Löscht eine eigene Übung; bei überschriebenen Originalen wird das Original wiederhergestellt */
-  remove(id: string) { this.custom.set(this.custom().filter(e => e.id !== id)); this.persistCustom(); }
+  remove(id: string) {
+    this.custom.set(this.custom().filter(e => e.id !== id)); this.persistCustom();
+    if (!this.byId(id)) this.setFolder(id);   // gelöschte Übung: Ordner-Zuordnung entfernen
+  }
   private persistCustom(): boolean { try { localStorage.setItem(KEY, JSON.stringify(this.custom())); return true; } catch { return false; } }
 
-  exportData() { return { app: 'fitness-trainer', version: 1, exercises: this.exercises() }; }
+  exportData() { return { app: 'fitness-trainer', version: 2, exerciseFolders: this.folders(), exerciseFolderMap: this.folderMapForExport(), exercises: this.exercises() }; }
   importData(raw: any): ImportResult {
+    this.fs.merge(raw?.exerciseFolders);
+    const map = raw?.exerciseFolderMap;
+    if (map && typeof map === 'object' && !Array.isArray(map)) {
+      const m = { ...this.folderMap() };
+      for (const [id, f] of Object.entries(map)) if (typeof f === 'string' && this.fs.has(f)) m[id] = f;
+      this.setMap(m);
+    }
     const list = Array.isArray(raw) ? raw : raw?.exercises;
     if (!Array.isArray(list)) throw new Error('Keine Übungen in der Datei gefunden.');
     const res: ImportResult = { added: 0, updated: 0, skipped: 0 };

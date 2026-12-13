@@ -11,8 +11,8 @@ import { KebabComponent, KebabItem } from '../shared/kebab.component';
     @if (ex(); as e) {
       <article class="card">
         <h2><span class="ttl">{{ e.name }}</span><app-kebab [items]="menu()" /></h2>
-        <div class="tags mt">@if (e.type) { <span class="badge">{{ e.type }}</span> }
-          <span class="badge">{{ e.reps ? e.reps + ' Wdh.' : fmt(e.durationSeconds ?? 120) }}</span></div>
+        <div class="tags mt">
+          <span class="badge">{{ e.reps ? e.reps + ' Wdh.' : fmt(e.durationSeconds ?? 20) }}</span></div>
         <div class="muted mt"><i>{{ e.alt }}</i>{{ e.alt ? ' · ' : '' }}{{ e.target }}</div>
         <h3>Ziel &amp; Wirkung</h3><p>{{ e.purpose }}</p>
         @if (e.steps.length) {

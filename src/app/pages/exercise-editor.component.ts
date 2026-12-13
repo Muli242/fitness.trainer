@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ExerciseService } from '../core/exercise.service';
-import { EXERCISE_TYPES, Exercise, ExerciseType, isExerciseType } from '../core/models';
+import { Exercise } from '../core/models';
 
 @Component({
   selector: 'app-exercise-editor', standalone: true, imports: [FormsModule],
@@ -12,11 +12,13 @@ import { EXERCISE_TYPES, Exercise, ExerciseType, isExerciseType } from '../core/
       @if (editId() && es.inBase(editId()!) ) { <p class="muted sub-text">Originalübung – deine Änderungen werden gespeichert und überlagern das Original.</p> }
 
       <label>Name<input class="field" maxlength="80" [(ngModel)]="name" placeholder="z. B. Liegestütze"></label>
-      <label>Typ
-        <select class="search-bar" [(ngModel)]="type">
-          <option value="">– kein Typ –</option>
-          @for (t of types; track t) { <option [value]="t">{{ t }}</option> }
-        </select></label>
+      @if (es.folders().length) {
+        <label>Ordner
+          <select class="search-bar" [ngModel]="folderId()" (ngModelChange)="folderId.set($event)">
+            <option value="">– kein Ordner –</option>
+            @for (f of es.folders(); track f.id) { <option [value]="f.id">{{ f.name }}</option> }
+          </select></label>
+      }
       <label>Auch bekannt als<input class="field" [(ngModel)]="alt" placeholder="Synonyme, Varianten"></label>
       <label>Zielbereich<input class="field" [(ngModel)]="target" placeholder="z. B. Brust, Schultern, Trizeps"></label>
       <label>Ziel &amp; Wirkung<textarea class="field" rows="3" [(ngModel)]="purpose"></textarea></label>
@@ -62,10 +64,10 @@ import { EXERCISE_TYPES, Exercise, ExerciseType, isExerciseType } from '../core/
 })
 export class ExerciseEditorComponent {
   es = inject(ExerciseService); router = inject(Router); private route = inject(ActivatedRoute);
-  types = EXERCISE_TYPES;
+  folderId = signal('');
   editId = signal<string | undefined>(undefined);
-  name = ''; type: ExerciseType | '' = ''; alt = ''; target = ''; purpose = ''; note = ''; safety = '';
-  duration = 120; reps = 10;
+  name = ''; alt = ''; target = ''; purpose = ''; note = ''; safety = '';
+  duration = 20; reps = 10;   // neue Übungen: 20 Sekunden
   mode = signal<'duration' | 'reps'>('duration');
   steps = signal<string[]>(['']);
   msg = signal('');
@@ -75,8 +77,8 @@ export class ExerciseEditorComponent {
     const id = this.route.snapshot.paramMap.get('id');
     const e = id ? this.es.byId(id) : undefined;
     if (!e) return;
-    this.editId.set(e.id); this.name = e.name; this.type = e.type ?? ''; this.alt = e.alt; this.target = e.target; this.purpose = e.purpose;
-    this.note = e.note ?? ''; this.safety = e.safety ?? ''; this.duration = e.durationSeconds ?? 120;
+    this.editId.set(e.id); this.name = e.name; this.folderId.set(this.es.folderOf(e.id) ?? ''); this.alt = e.alt; this.target = e.target; this.purpose = e.purpose;
+    this.note = e.note ?? ''; this.safety = e.safety ?? ''; this.duration = e.durationSeconds ?? 20;
     if (e.reps) { this.mode.set('reps'); this.reps = e.reps; }
     this.steps.set(e.steps.length ? [...e.steps] : ['']);
   }
@@ -92,11 +94,10 @@ export class ExerciseEditorComponent {
     const dur = Math.max(5, Math.round(+this.duration || 0)), reps = Math.max(1, Math.round(+this.reps || 0));
     const ex: Exercise = {
       id: this.editId() ?? this.es.newId(name), name, alt: this.alt.trim(), target: this.target.trim(), purpose: this.purpose.trim(), steps,
-      ...(isExerciseType(this.type) && { type: this.type }),
       ...(this.note.trim() && { note: this.note.trim() }), ...(this.safety.trim() && { safety: this.safety.trim() }),
       durationSeconds: dur, ...(this.mode() === 'reps' && { reps }),
     };
-    if (this.es.save(ex)) this.router.navigate(['/exercises']);
+    if (this.es.save(ex)) { this.es.setFolder(ex.id, this.folderId() || undefined); this.router.navigate(['/exercises']); }
     else this.msg.set('Speichern nicht möglich (Speicher voll oder ungültige Daten).');
   }
 }

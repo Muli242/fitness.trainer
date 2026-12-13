@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
-import { Folder, Training } from './models';
+import { Training } from './models';
+import { FolderStore } from './folder-store';
 import { moveItem } from '../shared/drag-list.directive';
 import { ImportResult } from './file-io';
 
@@ -9,21 +10,17 @@ const IMG = /^data:image\/(jpeg|png|webp|gif);base64,/;
 @Injectable({ providedIn: 'root' })
 export class TrainingService {
   readonly trainings = signal<Training[]>(this.read());
-  readonly folders = signal<Folder[]>(this.readFolders());
-  private readFolders(): Folder[] {
-    try { return (JSON.parse(localStorage.getItem(FKEY) ?? '[]') as any[]).filter(f => f && typeof f.id === 'string' && typeof f.name === 'string').map(f => ({ id: f.id, name: f.name })); } catch { return []; }
-  }
-  private persistFolders(list: Folder[]) { this.folders.set(list); try { localStorage.setItem(FKEY, JSON.stringify(list)); } catch { /* ignorieren */ } }
-  folder(id?: string) { return id ? this.folders().find(f => f.id === id) : undefined; }
-  addFolder(name: string) { const f = { id: this.newId(), name: name.trim().slice(0, 60) }; this.persistFolders([...this.folders(), f]); return f; }
-  renameFolder(id: string, name: string) { this.persistFolders(this.folders().map(f => f.id === id ? { ...f, name: name.trim().slice(0, 60) } : f)); }
+  private fs = new FolderStore(FKEY);
+  readonly folders = this.fs.folders;
+  folder(id?: string) { return this.fs.folder(id); }
+  addFolder(name: string) { return this.fs.add(name); }
+  renameFolder(id: string, name: string) { this.fs.rename(id, name); }
   /** Ordner löschen; seine Trainings landen wieder auf oberster Ebene */
   removeFolder(id: string) {
-    this.persistFolders(this.folders().filter(f => f.id !== id));
+    this.fs.remove(id);
     this.persist(this.trainings().map(t => t.folderId === id ? (({ folderId, ...r }) => r)(t) : t));
   }
-  /** Ordner in der Reihenfolge verschieben (Positionen innerhalb der Ordnerliste) */
-  reorderFolders(from: number, to: number) { this.persistFolders(moveItem(this.folders(), from, to)); }
+  reorderFolders(from: number, to: number) { this.fs.reorder(from, to); }
   /** Training in einen Ordner (oder auf oberste Ebene = undefined) verschieben */
   setFolder(id: string, folderId?: string) {
     this.persist(this.trainings().map(t => t.id !== id ? t : folderId ? { ...t, folderId } : (({ folderId: _f, ...r }) => r)(t)));
@@ -56,7 +53,7 @@ export class TrainingService {
 
   exportData() { return { app: 'fitness-trainer', version: 2, folders: this.folders(), trainings: this.trainings() }; }
   importData(raw: any): ImportResult {
-    this.importFolders(raw?.folders);
+    this.fs.merge(raw?.folders);
     const list = Array.isArray(raw) ? raw : raw?.trainings;
     if (!Array.isArray(list)) throw new Error('Keine Trainings in der Datei gefunden.');
     const res: ImportResult = { added: 0, updated: 0, skipped: 0 };
@@ -70,17 +67,6 @@ export class TrainingService {
     all = all.map(t => t.folderId && !known.has(t.folderId) ? (({ folderId, ...r }) => r)(t) : t);
     if (!this.persist(all)) throw new Error('Speicher voll – Import nicht möglich (zu viele oder zu große Bilder).');
     return res;
-  }
-  /** Ordner aus einer Datei übernehmen (gleiche id = umbenennen, neue ergänzen) */
-  private importFolders(raw: unknown) {
-    if (!Array.isArray(raw)) return;
-    let all = [...this.folders()];
-    for (const f of raw) {
-      if (!f || typeof f.id !== 'string' || !f.id || typeof f.name !== 'string' || !f.name.trim()) continue;
-      const n = { id: f.id, name: f.name.trim().slice(0, 60) };
-      all = all.some(x => x.id === n.id) ? all.map(x => x.id === n.id ? n : x) : [...all, n];
-    }
-    this.persistFolders(all);
   }
   private normalize(t: any): Training | null {
     if (!t || typeof t.name !== 'string' || !t.name.trim() || !Array.isArray(t.workoutIds ?? t.planIds)) return null;   // planIds = alte Daten

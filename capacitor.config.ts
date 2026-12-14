@@ -7,5 +7,6 @@ const config: CapacitorConfig = {
   webDir: 'dist/fitness-trainer/browser',
   backgroundColor: '#0f172a',
   server: { androidScheme: 'https' },
+  plugins: { LocalNotifications: { smallIcon: 'ic_stat_ft', iconColor: '#22c55e' } },   // Statusleisten-Symbol (Vektor, erzeugt von scripts/prepare-android.py)
 };
 export default config;

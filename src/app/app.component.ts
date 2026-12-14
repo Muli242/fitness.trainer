@@ -4,6 +4,7 @@ import { StorageService } from './core/storage.service';
 import { ThemeService } from './core/theme.service';
 import { OrientationService } from './core/orientation.service';
 import { UpdateService } from './core/update.service';
+import { StatusIconService } from './core/status-icon.service';
 
 @Component({
   selector: 'app-root', standalone: true, imports: [RouterOutlet, RouterLink, RouterLinkActive],
@@ -41,5 +42,6 @@ export class AppComponent {
   upd = inject(UpdateService);
   private storage = inject(StorageService);   // fordert beim Start still dauerhaften Speicher an (nützt nur der PWA im Browser)
   private orientation = inject(OrientationService);   // setzt die gespeicherte feste Ausrichtung beim Start
+  private statusIcon = inject(StatusIconService);   // App-Symbol in der Statusleiste, solange die App im Hintergrund ist
   private theme = inject(ThemeService);       // setzt Design und Statusleistenfarbe beim Start
 }

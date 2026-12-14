@@ -9,6 +9,12 @@ const KEY = 'ft_custom_exercises', FKEY = 'ft_exercise_folders', MKEY = 'ft_exer
 const DEFAULT_PAUSE: Exercise = { id: 'pause', name: 'Pause', alt: '', target: 'Erholung', purpose: 'Entspannung, Erholung',
   steps: ['Trinke einen Schluck Wasser.', 'Beruhige deinen Atem.'], durationSeconds: 30 };
 
+/** Feste Übung „Übung“: immer vorhanden, nicht editier- oder löschbar, steckt nicht in Export/Import. Basis für Quick-Edit-Workouts. */
+export const FIXED_EXERCISE_ID = 'fixed_uebung';
+const FIXED_EXERCISE: Exercise = { id: FIXED_EXERCISE_ID, name: 'Übung', alt: '', target: 'Frei wählbar',
+  purpose: 'Platzhalter für eine beliebige Übung – du entscheidest, was du in dieser Zeit machst.',
+  steps: ['Führe die Übung aus, die du dir für dieses Intervall vorgenommen hast.'], durationSeconds: 20 };
+
 const str = (v: unknown) => typeof v === 'string' ? v : '';
 const pos = (v: unknown) => typeof v === 'number' && isFinite(v) && v > 0 ? Math.round(v) : undefined;
 
@@ -50,8 +56,9 @@ export class ExerciseService {
   folderMapForExport() { return Object.fromEntries(Object.entries(this.folderMap()).filter(([, f]) => this.fs.has(f))); }
   /** Basisliste, überlagert von importierten Übungen gleicher id */
   readonly exercises = computed(() => {
-    const m = new Map(this.base().map(e => [e.id, e]));
-    this.custom().forEach(e => m.set(e.id, e));
+    const m = new Map<string, Exercise>([[FIXED_EXERCISE_ID, FIXED_EXERCISE]]);   // feste Übung steht vorn und lässt sich nicht überlagern
+    this.base().forEach(e => { if (e.id !== FIXED_EXERCISE_ID) m.set(e.id, e); });
+    this.custom().forEach(e => { if (e.id !== FIXED_EXERCISE_ID) m.set(e.id, e); });
     return [...m.values()];
   });
   /** Pause als Exercise-ähnliches Objekt (assets/pause.json) */
@@ -63,6 +70,8 @@ export class ExerciseService {
     try { this.pause.set(await firstValueFrom(this.http.get<Exercise>('assets/pause.json'))); }
     catch { /* Standardwerte bleiben */ }
   }
+  /** Die feste Übung „Übung“ (nicht editier- oder löschbar) */
+  isFixed(id?: string) { return id === FIXED_EXERCISE_ID; }
   byId(id: string) { return this.exercises().find(e => e.id === id); }
   search(q: string): Exercise[] {
     const s = q.trim().toLowerCase();
@@ -85,7 +94,7 @@ export class ExerciseService {
   /** Speichert (neu oder überschreibend); false = ungültig oder Speicher voll */
   save(ex: Exercise): boolean {
     const n = normalize(ex);
-    if (!n) return false;
+    if (!n || n.id === FIXED_EXERCISE_ID) return false;
     const prev = this.custom();
     this.custom.set([...prev.filter(e => e.id !== n.id), n]);
     if (this.persistCustom()) return true;
@@ -93,12 +102,13 @@ export class ExerciseService {
   }
   /** Löscht eine eigene Übung; bei überschriebenen Originalen wird das Original wiederhergestellt */
   remove(id: string) {
+    if (id === FIXED_EXERCISE_ID) return;
     this.custom.set(this.custom().filter(e => e.id !== id)); this.persistCustom();
     if (!this.byId(id)) this.setFolder(id);   // gelöschte Übung: Ordner-Zuordnung entfernen
   }
   private persistCustom(): boolean { try { localStorage.setItem(KEY, JSON.stringify(this.custom())); return true; } catch { return false; } }
 
-  exportData() { return { app: 'fitness-trainer', version: 2, exerciseFolders: this.folders(), exerciseFolderMap: this.folderMapForExport(), exercises: this.exercises() }; }
+  exportData() { return { app: 'fitness-trainer', version: 2, exerciseFolders: this.folders(), exerciseFolderMap: this.folderMapForExport(), exercises: this.exercises().filter(e => e.id !== FIXED_EXERCISE_ID) }; }
   importData(raw: any): ImportResult {
     this.fs.merge(raw?.exerciseFolders);
     const map = raw?.exerciseFolderMap;
@@ -114,7 +124,7 @@ export class ExerciseService {
     const next = new Map(this.custom().map(e => [e.id, e]));
     for (const item of list) {
       const ex = normalize(item);
-      if (!ex) { res.skipped++; continue; }
+      if (!ex || ex.id === FIXED_EXERCISE_ID) { res.skipped++; continue; }
       known.has(ex.id) ? res.updated++ : res.added++;
       known.add(ex.id); next.set(ex.id, ex);
     }

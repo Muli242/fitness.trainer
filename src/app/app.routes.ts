@@ -9,6 +9,7 @@ export const routes: Routes = [
   { path: 'trainings/:id', loadComponent: () => import('./pages/training-detail.component').then(m => m.TrainingDetailComponent) },
   { path: 'workouts', loadComponent: () => import('./pages/workout-list.component').then(m => m.WorkoutListComponent) },
   { path: 'workouts/new', loadComponent: () => import('./pages/workout-editor.component').then(m => m.WorkoutEditorComponent) },
+  { path: 'workouts/quick', loadComponent: () => import('./pages/workout-quick.component').then(m => m.WorkoutQuickComponent) },
   { path: 'workouts/:id', loadComponent: () => import('./pages/workout-detail.component').then(m => m.WorkoutDetailComponent) },
   { path: 'workouts/:id/edit', loadComponent: () => import('./pages/workout-editor.component').then(m => m.WorkoutEditorComponent) },
   { path: 'workouts/:id/play', loadComponent: () => import('./pages/player.component').then(m => m.PlayerComponent) },

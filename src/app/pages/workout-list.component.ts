@@ -9,7 +9,7 @@ import { FolderListComponent } from '../shared/folder-list.component';
   selector: 'app-workout-list', standalone: true, imports: [KebabComponent, FolderListComponent],
   template: `
     <app-folder-list #list [items]="ps.workouts()" [source]="ps" openKey="ft_workout_folders_open" [sortable]="true"
-      newLabel="Neues Workout" newLink="/workouts/new" newIcon="⏱️" emptyText="Noch keine Workouts vorhanden."
+      newLabel="Neues Workout" newLink="/workouts/new" newIcon="⏱️" extraLabel="Quick Edit Workout" extraLink="/workouts/quick" extraIcon="⚡" emptyText="Noch keine Workouts vorhanden."
       (reorder)="ps.moveTo($event.fromId, $event.toId)" (move)="ps.setFolder($event.id, $event.folderId)">
       <ng-template #card let-p>
         <article class="card clickable" data-drag tabindex="0" (click)="open(p, $event)" (keydown.enter)="open(p, $event)">

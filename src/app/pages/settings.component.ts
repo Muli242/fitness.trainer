@@ -3,6 +3,7 @@ import { SettingsService } from '../core/settings.service';
 import { ThemeService } from '../core/theme.service';
 import { ORIENTATIONS, OrientationService } from '../core/orientation.service';
 import { SOUNDS, SOUND_EVENTS, SoundService } from '../core/sound.service';
+import { StatusIconService } from '../core/status-icon.service';
 
 @Component({
   selector: 'app-settings', standalone: true,
@@ -43,6 +44,12 @@ import { SOUNDS, SOUND_EVENTS, SoundService } from '../core/sound.service';
       @else if (ori.status() === 'unsupported') { <p class="muted">Dieses Gerät oder dieser Browser unterstützt keine feste Ausrichtung.</p> }
       @else { <p class="muted">Die App dreht sich dann beim Kippen des Geräts nicht mehr. Gilt nur für dieses Gerät.</p> }
 
+      @if (si.native) {
+        <h3>Statusleiste</h3>
+        <label class="row check-row"><input type="checkbox" [checked]="si.enabled()" (change)="si.set($any($event.target).checked)"> App-Symbol in der Statusleiste zeigen, wenn die App im Hintergrund ist</label>
+        <p class="muted">Ein Tipp auf die Benachrichtigung öffnet die App wieder. Das Symbol hält keinen Timer am Laufen, es zeigt nur an.</p>
+      }
+
       <h3>Design</h3>
       <div class="themes" role="radiogroup" aria-label="Design">
         @for (t of theme.themes; track t.id) {
@@ -55,6 +62,6 @@ import { SOUNDS, SOUND_EVENTS, SoundService } from '../core/sound.service';
     </section>`,
 })
 export class SettingsComponent {
-  settings = inject(SettingsService); theme = inject(ThemeService); snd = inject(SoundService); ori = inject(OrientationService); orients = ORIENTATIONS; sounds = SOUNDS; events = SOUND_EVENTS; cdSecs = [1, 2, 3, 4, 5];
+  settings = inject(SettingsService); theme = inject(ThemeService); snd = inject(SoundService); ori = inject(OrientationService); si = inject(StatusIconService); orients = ORIENTATIONS; sounds = SOUNDS; events = SOUND_EVENTS; cdSecs = [1, 2, 3, 4, 5];
   secs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 }

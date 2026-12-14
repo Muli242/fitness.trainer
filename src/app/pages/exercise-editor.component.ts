@@ -77,6 +77,7 @@ export class ExerciseEditorComponent {
     const id = this.route.snapshot.paramMap.get('id');
     const e = id ? this.es.byId(id) : undefined;
     if (!e) return;
+    if (this.es.isFixed(e.id)) { this.router.navigate(['/exercises']); return; }   // feste Übung ist nicht editierbar
     this.editId.set(e.id); this.name = e.name; this.folderId.set(this.es.folderOf(e.id) ?? ''); this.alt = e.alt; this.target = e.target; this.purpose = e.purpose;
     this.note = e.note ?? ''; this.safety = e.safety ?? ''; this.duration = e.durationSeconds ?? 20;
     if (e.reps) { this.mode.set('reps'); this.reps = e.reps; }

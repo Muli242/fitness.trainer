@@ -6,12 +6,13 @@ Aufruf (aus dem Projektordner, nach `cap add android`, vor `cap sync`): python3 
 
 Was passiert:
   1. MainActivity: Pinch-Zoom in der WebView einschalten (ohne +/- Knöpfe)
-  2. Berechtigungen: VIBRATE (Vibration beim Signalton), WAKE_LOCK (Bildschirm anlassen im Timer)
+  2. Berechtigungen: VIBRATE (Vibration beim Signalton), WAKE_LOCK (Bildschirm anlassen im Timer), POST_NOTIFICATIONS (Statusleisten-Symbol)
   3. Version: versionName aus src/app/core/app-info.ts, versionCode aus GITHUB_RUN_NUMBER bzw. Zeitstempel
   4. Feste Debug-Signatur (scripts/debug.keystore), damit neue APKs über die alte installiert werden können
   5. Startbild: einfarbig dunkel (die App zeigt danach ihren eigenen Splash) statt Capacitor-Logo
   6. Status-/Navigationsleiste: Plugin „ThemeBars“ (Farbe + Symbolfarbe je Design, Aufruf in src/app/core/system-bars.ts)
-  7. Symbole: App-Icon aus public/icons (benötigt Pillow, sonst Standard-Symbol)
+  7. Statusleisten-Symbol der Benachrichtigung (Hantel als Vektor, res/drawable/ic_stat_ft.xml)
+  8. Symbole: App-Icon aus public/icons (benötigt Pillow, sonst Standard-Symbol)
 """
 import os, pathlib, re, sys, time
 
@@ -99,7 +100,7 @@ public class ThemeBarsPlugin extends Plugin {{
 mf = AND / 'app/src/main/AndroidManifest.xml'
 m = read(mf)
 perm = '<uses-permission android:name="android.permission.INTERNET" />'
-extra = ''.join(f'\n    <uses-permission android:name="android.permission.{p}" />' for p in ('VIBRATE', 'WAKE_LOCK') if p not in m)
+extra = ''.join(f'\n    <uses-permission android:name="android.permission.{p}" />' for p in ('VIBRATE', 'WAKE_LOCK', 'POST_NOTIFICATIONS') if p not in m)
 if perm in m and extra: m = m.replace(perm, perm + extra)
 write(mf, m)
 
@@ -135,7 +136,16 @@ if st.exists():
     x = re.sub(r'(<style name="AppTheme\.NoActionBar"[^>]*>)', r'\1\n        <item name="android:statusBarColor">@color/ft_bg</item>\n        <item name="android:navigationBarColor">@color/ft_bg</item>', x, count=1)
     write(st, x)
 
-# 7) Symbole
+# 7) Kleines Symbol für die Statusleiste: einfarbig weiß auf transparent (Android färbt es selbst)
+(res / 'drawable').mkdir(parents=True, exist_ok=True)
+write(res / 'drawable/ic_stat_ft.xml', '''<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF" android:pathData="M7,11h10v2H7zM5,7h2v10H5zM2.5,9h2v6h-2zM17,7h2v10h-2zM19.5,9h2v6h-2z"/>
+</vector>
+''')
+
+# 8) Symbole
 try:
     from PIL import Image
     icons = ROOT / 'public/icons'

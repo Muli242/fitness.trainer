@@ -35,7 +35,7 @@ export class ExerciseListComponent {
   menu(ex: Exercise): KebabItem[] {
     const m: KebabItem[] = [
       { label: 'Öffnen', run: () => this.router.navigate(['/exercises', ex.id]) },
-      { label: 'Bearbeiten', run: () => this.router.navigate(['/exercises', ex.id, 'edit']) },
+      ...(this.es.isFixed(ex.id) ? [] : [{ label: 'Bearbeiten', run: () => this.router.navigate(['/exercises', ex.id, 'edit']) }]),
       { label: 'In Ordner verschieben …', run: () => this.list().askMove(ex) },
     ];
     if (this.act.canRemove(ex)) m.push({ label: this.act.removeLabel(ex), danger: true, run: () => this.act.remove(ex) });

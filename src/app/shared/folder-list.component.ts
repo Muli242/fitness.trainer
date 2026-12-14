@@ -69,6 +69,9 @@ interface Entry { id: string; }
       <div class="fab-backdrop" (click)="fabOpen.set(false)"></div>
       <div class="fab-actions" role="menu">
         <button class="fab-act" type="button" role="menuitem" (click)="fabOpen.set(false); newFolder()"><span class="fab-lbl">Neuer Ordner</span><span class="fab-mini">📁</span></button>
+        @if (extraLabel() && extraLink()) {
+          <a class="fab-act" role="menuitem" [routerLink]="extraLink()"><span class="fab-lbl">{{ extraLabel() }}</span><span class="fab-mini">{{ extraIcon() }}</span></a>
+        }
         <a class="fab-act" role="menuitem" [routerLink]="newLink()"><span class="fab-lbl">{{ newLabel() }}</span><span class="fab-mini">{{ newIcon() }}</span></a>
       </div>
     }
@@ -89,6 +92,10 @@ export class FolderListComponent {
   newLabel = input.required<string>();
   newLink = input.required<string>();
   newIcon = input('🏋️');
+  /** optionaler zusätzlicher Eintrag im Floating-Menü (z. B. Quick Edit) */
+  extraLabel = input('');
+  extraLink = input('');
+  extraIcon = input('⚡');
   emptyText = input('Noch nichts vorhanden.');
   card = contentChild.required<TemplateRef<any>>('card');
 

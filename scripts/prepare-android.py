@@ -34,6 +34,9 @@ java_dir = AND / 'app/src/main/java' / pathlib.Path(*app_id.split('.'))
 java_dir.mkdir(parents=True, exist_ok=True)
 write(java_dir / 'MainActivity.java', f'''package {app_id};
 
+import android.app.NotificationManager;
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.webkit.WebSettings;
 import com.getcapacitor.BridgeActivity;
@@ -43,6 +46,15 @@ public class MainActivity extends BridgeActivity {{
   public void onCreate(Bundle savedInstanceState) {{
     registerPlugin(ThemeBarsPlugin.class);   // Status-/Navigationsleiste einfärben
     super.onCreate(savedInstanceState);
+    startService(new Intent(this, TaskCleanupService.class));   // räumt die Statusleisten-Meldung auf, wenn die App weggewischt wird
+  }}
+
+  @Override
+  public void onDestroy() {{
+    if (isFinishing()) {{   // App wirklich beendet (nicht nur im Hintergrund)
+      ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(TaskCleanupService.NOTIFICATION_ID);
+    }}
+    super.onDestroy();
   }}
 
   @Override
@@ -53,6 +65,33 @@ public class MainActivity extends BridgeActivity {{
     s.setSupportZoom(true);
     s.setBuiltInZoomControls(true);
     s.setDisplayZoomControls(false);   // keine +/- Knöpfe, nur die Geste
+  }}
+}}
+''')
+
+# Dienst: entfernt die Statusleisten-Meldung, sobald die App aus der Übersicht weggewischt wird (id wie in status-icon.service.ts)
+write(java_dir / 'TaskCleanupService.java', f'''package {app_id};
+
+import android.app.NotificationManager;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.os.IBinder;
+
+public class TaskCleanupService extends Service {{
+  public static final int NOTIFICATION_ID = 4711;
+
+  @Override
+  public IBinder onBind(Intent intent) {{ return null; }}
+
+  @Override
+  public int onStartCommand(Intent intent, int flags, int startId) {{ return START_NOT_STICKY; }}
+
+  @Override
+  public void onTaskRemoved(Intent rootIntent) {{
+    ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(NOTIFICATION_ID);
+    stopSelf();
+    super.onTaskRemoved(rootIntent);
   }}
 }}
 ''')
@@ -102,6 +141,8 @@ m = read(mf)
 perm = '<uses-permission android:name="android.permission.INTERNET" />'
 extra = ''.join(f'\n    <uses-permission android:name="android.permission.{p}" />' for p in ('VIBRATE', 'WAKE_LOCK', 'POST_NOTIFICATIONS') if p not in m)
 if perm in m and extra: m = m.replace(perm, perm + extra)
+svc = '<service android:name=".TaskCleanupService" android:exported="false" android:stopWithTask="false" />'
+if 'TaskCleanupService' not in m: m = m.replace('</application>', f'    {svc}\n    </application>')
 write(mf, m)
 
 # 3) Version + 4) feste Debug-Signatur

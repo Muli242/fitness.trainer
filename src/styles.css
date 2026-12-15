@@ -194,8 +194,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent-color);fle
 .flip .cover{height:100%;max-height:none;margin:0}
 .flip-hint{position:absolute;right:.6rem;bottom:.6rem;padding:.2rem .6rem;border-radius:999px;font-size:.75rem;background:rgba(15,23,42,.6);color:#f1f5f9;backdrop-filter:blur(6px)}
 .flip-face.back{transform:rotateY(180deg);display:flex;flex-direction:column;overflow:hidden;padding:0;background:var(--modal-bg,#1e293b);border:1px solid var(--card-border,rgba(255,255,255,.1))}
-.flip-face.back .flip-text{flex:1;min-height:0;overflow-y:auto;margin:0;padding:.9rem 1rem 0}
-.flip-back{align-self:flex-end;margin:.4rem .5rem}
+.flip-face.back .flip-text{flex:1;min-height:0;overflow-y:auto;margin:0;padding:.9rem 1rem .9rem}   /* Text nutzt die ganze Fläche, auch links neben dem Zurück-Button */
+.flip-back{position:absolute;right:.5rem;bottom:.5rem;margin:0;background:var(--modal-bg,#1e293b);border:1px solid var(--card-border,rgba(255,255,255,.15));border-radius:999px;box-shadow:0 1px 6px rgba(0,0,0,.35)}   /* schwebt unten rechts über dem Text */
 @media (prefers-reduced-motion:reduce){.flip-in{transition:none}}
 
 /* Text nicht markierbar (wie eine App); Eingabefelder bleiben bedienbar */
